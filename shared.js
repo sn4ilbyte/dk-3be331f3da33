@@ -1,0 +1,79 @@
+// Gemeinsame Logik: Konfiguration, Datenzugriff (Supabase oder lokaler Demo-Modus)
+const CONFIG = Object.assign({
+  SUPABASE_URL: "",       // z. B. https://abcd.supabase.co
+  SUPABASE_ANON_KEY: "",  // anon public key
+  START: "2026-12-27",
+}, window.APP_CONFIG || {});
+
+const PEOPLE = [
+  { n: "Lennart" }, { n: "Jule" }, { n: "Marco" }, { n: "Sophie" }, { n: "Tim" },
+  { n: "Jenny" }, { n: "Juli" }, { n: "Mitty" },
+  { n: "Esther", from: "2026-12-30T18:00" }, { n: "Martin", from: "2026-12-30T18:00" },
+  { n: "Ida", kid: true }, { n: "Michel", kid: true }, { n: "Milo", kid: true },
+  { n: "Carla", kid: true }, { n: "Till", kid: true },
+];
+
+const CATEGORIES = [
+  { id: "paddel", emoji: "🏓", name: "Paddel des Tages", hint: "Peinlichster / dümmster Moment", bad: true },
+  { id: "held", emoji: "🦸", name: "Held/in des Tages", hint: "Rettung, gute Tat, Glanzleistung" },
+  { id: "koch", emoji: "👨‍🍳", name: "Küchenchef/in", hint: "Lecker gekocht" },
+  { id: "spuel", emoji: "🧹", name: "Spülmaschinen-Retter/in", hint: "Aufgeräumt ohne Aufforderung" },
+  { id: "schlaf", emoji: "😴", name: "Schlafmütze", hint: "Zuletzt aufgestanden / zuerst eingeschlafen" },
+  { id: "strand", emoji: "🏖️", name: "Strandprofi", hint: "Wind, Wellen, Wetterfest" },
+  { id: "spiel", emoji: "🎲", name: "Spielegott/-göttin", hint: "Brettspiel- und Kartenglück" },
+  { id: "clown", emoji: "🤡", name: "Clown des Tages", hint: "Lacher des Tages" },
+  { id: "stimmung", emoji: "🍺", name: "Stimmungskanone", hint: "Gute Laune verbreitet" },
+  { id: "spruch", emoji: "🗯️", name: "Spruch des Tages", hint: "Zitat im Kommentar festhalten" },
+];
+
+const RATINGS = [
+  { id: "r_haus", emoji: "🏠", name: "Haus" },
+  { id: "r_essen", emoji: "🍽️", name: "Essen" },
+  { id: "r_wetter", emoji: "🌦️", name: "Wetter" },
+  { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag" },
+];
+
+const dayOf = (d = new Date()) => {
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+const isAvailable = p => !p.from || new Date() >= new Date(p.from);
+
+const demo = !CONFIG.SUPABASE_URL;
+const hdr = () => ({ apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json" });
+
+const API = {
+  demo,
+  async insert(row) {
+    if (demo) {
+      const all = JSON.parse(localStorage.getItem("demo_votes") || "[]");
+      all.push({ id: Date.now() + Math.random(), ts: new Date().toISOString(), ...row });
+      localStorage.setItem("demo_votes", JSON.stringify(all));
+      return;
+    }
+    const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/votes", {
+      method: "POST", headers: { ...hdr(), Prefer: "return=minimal" }, body: JSON.stringify(row),
+    });
+    if (!r.ok) throw new Error(await r.text());
+  },
+  async list() {
+    if (demo) return JSON.parse(localStorage.getItem("demo_votes") || "[]");
+    const r = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/votes?select=*&order=ts.desc&limit=5000", { headers: hdr() });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+};
+
+// Textausgabe nie als HTML: immer textContent nutzen
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => e.append(c));
+  return e;
+};
+const deviceId = () => {
+  let d = localStorage.getItem("dev"); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem("dev", d); }
+  return d;
+};
