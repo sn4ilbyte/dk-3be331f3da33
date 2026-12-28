@@ -14,6 +14,13 @@ h1{margin:0;font-size:26px}button{font:inherit;color:var(--tx);background:var(--
 .win{font-size:34px;font-weight:700;color:var(--acc)}.mut{color:var(--mut);font-size:14px}
 .q{border-left:4px solid var(--acc);padding:4px 10px;margin:6px 0}
 body.pres h1{font-size:44px}body.pres .card{font-size:24px}
+.rev{text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:75vh}.rev .mut{font-size:24px;margin-top:14px}.rev h2{font-size:34px;margin:0 0 20px}
+.tease{font-size:30px;color:var(--mut)}.dots span{animation:bl 1s infinite;opacity:0}.dots span:nth-child(2){animation-delay:.3s}.dots span:nth-child(3){animation-delay:.6s}
+@keyframes bl{50%{opacity:1}}
+.pop{font-size:clamp(64px,14vw,160px);font-weight:800;color:var(--acc);animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.1) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.cf{position:fixed;top:-30px;font-size:30px;animation:fall 3s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style></head><body>
 <header><h1>🏆 Dänemark-Awards</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button></div></header>
@@ -25,8 +32,8 @@ const name = id => (CATEGORIES.find(c => c.id === id) || RATINGS.find(c => c.id 
 const sel = () => ["b1", "b2", "b3"].forEach((b, i) => document.getElementById(b).classList.toggle("sel", ["today", "all", "pres"][i] === mode));
 b1.onclick = () => { stopRot(); mode = "today"; sel(); render(); };
 b2.onclick = () => { stopRot(); mode = "all"; sel(); render(); };
-b3.onclick = () => { mode = "pres"; document.body.classList.add("pres"); document.documentElement.requestFullscreen?.().catch(() => {}); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 9000); render(); };
-function stopRot() { clearInterval(rot); document.body.classList.remove("pres"); }
+b3.onclick = async () => { if (DEMO && !votes.length) votes = dummy(); mode = "pres"; document.body.classList.add("pres"); document.documentElement.requestFullscreen?.().catch(() => {}); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 11000); render(); };
+function stopRot() { revT.forEach(clearTimeout); clearInterval(rot); document.body.classList.remove("pres"); }
 b4.onclick = () => {
   const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const csv = ["ts,day,category,target,score,comment"].concat(votes.map(v => [v.ts, v.day, v.category, v.target, v.score, v.comment].map(esc).join(","))).join("\n");
@@ -59,16 +66,38 @@ function quotesCard(list) {
   if (card.children.length === 1) card.append(el("div", { class: "mut" }, "Noch nichts."));
   return card;
 }
+let revT = [];
+function confetti(e) { for (let i = 0; i < 40; i++) { const c = el("div", { class: "cf", style: `left:${Math.random() * 100}vw;animation-delay:${Math.random()}s` }, e); document.body.append(c); setTimeout(() => c.remove(), 4500); } }
+function revealCard(list, c) {
+  const t = tally(list, c.id), card = el("div", { class: "card big rev" }, el("h2", {}, c.emoji + " " + c.name));
+  if (!t.length) { card.append(el("div", { class: "tease" }, "Heute keine Stimmen – alle brav? 🤔")); return card; }
+  const tease = el("div", { class: "tease" }, "Und der/die Gewinner/in ist", el("span", { class: "dots" }, el("span", {}, "."), el("span", {}, "."), el("span", {}, ".")));
+  card.append(tease);
+  revT.push(setTimeout(() => {
+    tease.replaceWith(el("div", { class: "pop" }, t[0][0]), el("div", { class: "mut" }, t[0][1] + (t[0][1] === 1 ? " Stimme" : " Stimmen") + (t[1] ? (t[1][1] === t[0][1] ? " · Gleichstand mit " : " · vor ") + t[1][0] + " (" + t[1][1] + ")" : "")));
+    confetti(c.bad ? "🏓" : c.emoji);
+  }, 3500));
+  return card;
+}
 function render() {
+  revT.forEach(clearTimeout); revT = [];
   const list = mode === "today" ? votes.filter(v => v.day === dayOf()) : votes;
   const main = document.getElementById("main"); let cards;
   if (mode === "pres") {
-    const all = [...CATEGORIES.filter(c => c.id !== "spruch").map(c => () => catCard(votes.filter(v => v.day === dayOf()), c, true)), () => ratingCard(votes), () => quotesCard(votes.filter(v => v.day === dayOf()))];
+    const all = [...CATEGORIES.filter(c => c.id !== "spruch").map(c => () => revealCard(votes.filter(v => v.day === dayOf()), c)), () => ratingCard(votes), () => quotesCard(votes.filter(v => v.day === dayOf()))];
     cards = [all[pi % all.length]()];
   } else cards = [catCard(list, CATEGORIES[0], true), catCard(list, CATEGORIES[1], true),
     ...CATEGORIES.slice(2).filter(c => c.id !== "spruch").map(c => catCard(list, c)), ratingCard(list), quotesCard(list)];
   main.replaceChildren(...cards);
 }
-async function load() { try { votes = await API.list(); render(); } catch (e) { console.warn(e); } }
-load(); setInterval(load, 10000);
+const DEMO = new URLSearchParams(location.search).has("demo");
+function dummy() {
+  const ppl = PEOPLE.filter(p => !p.kid).map(p => p.n), r = a => a[Math.floor(Math.random() * a.length)], out = [];
+  const w = { paddel: "Marco", held: "Jule" }, cm = ["Hat die Spülmaschine mit Spülmittel statt Tabs gefüllt", "Rettete den Grill im Sturm", "\"Ich bin nicht müde, nur horizontal\"", "Zu viel Wind am Strand, aber geil"];
+  for (let i = 0; i < 70; i++) { const c = r(CATEGORIES).id; out.push({ id: i, ts: new Date(Date.now() - i * 6e5).toISOString(), day: dayOf(), category: c, target: Math.random() < .45 && w[c] ? w[c] : r(ppl), comment: Math.random() < .2 ? r(cm) : null }); }
+  RATINGS.forEach(x => { for (let i = 0; i < 6; i++) out.push({ id: 900 + i, ts: new Date().toISOString(), day: dayOf(), category: x.id, score: 3 + Math.floor(Math.random() * 3) }); });
+  return out;
+}
+async function load() { if (mode === "pres") return; try { votes = DEMO ? dummy() : await API.list(); render(); } catch (e) { console.warn(e); } }
+load(); if (DEMO && location.search.includes('pres')) setTimeout(() => b3.click(), 300); if (!DEMO) setInterval(load, 10000);
 </script></body></html>
