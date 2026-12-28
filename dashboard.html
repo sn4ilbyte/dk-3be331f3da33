@@ -73,8 +73,10 @@ function revealCard(list, c) {
   if (!t.length) { card.append(el("div", { class: "tease" }, "Heute keine Stimmen – alle brav? 🤔")); return card; }
   const tease = el("div", { class: "tease" }, "Und der/die Gewinner/in ist", el("span", { class: "dots" }, el("span", {}, "."), el("span", {}, "."), el("span", {}, ".")));
   card.append(tease);
+  const why = list.filter(v => v.category === c.id && v.target === t[0][0] && v.comment).slice(0, 3);
   revT.push(setTimeout(() => {
     tease.replaceWith(el("div", { class: "pop" }, t[0][0]), el("div", { class: "mut" }, t[0][1] + (t[0][1] === 1 ? " Stimme" : " Stimmen") + (t[1] ? (t[1][1] === t[0][1] ? " · Gleichstand mit " : " · vor ") + t[1][0] + " (" + t[1][1] + ")" : "")));
+    why.forEach(v => card.append(el("div", { class: "q", style: "text-align:left;max-width:800px;margin:10px auto 0" }, "„" + v.comment + "“")));
     confetti(c.bad ? "🏓" : c.emoji);
   }, 3500));
   return card;
@@ -94,7 +96,7 @@ const DEMO = new URLSearchParams(location.search).has("demo");
 function dummy() {
   const ppl = PEOPLE.filter(p => !p.kid).map(p => p.n), r = a => a[Math.floor(Math.random() * a.length)], out = [];
   const w = { paddel: "Marco", held: "Jule" }, cm = ["Hat die Spülmaschine mit Spülmittel statt Tabs gefüllt", "Rettete den Grill im Sturm", "\"Ich bin nicht müde, nur horizontal\"", "Zu viel Wind am Strand, aber geil"];
-  for (let i = 0; i < 70; i++) { const c = r(CATEGORIES).id; out.push({ id: i, ts: new Date(Date.now() - i * 6e5).toISOString(), day: dayOf(), category: c, target: Math.random() < .45 && w[c] ? w[c] : r(ppl), comment: Math.random() < .2 ? r(cm) : null }); }
+  for (let i = 0; i < 70; i++) { const c = r(CATEGORIES).id; out.push({ id: i, ts: new Date(Date.now() - i * 6e5).toISOString(), day: dayOf(), category: c, target: Math.random() < .45 && w[c] ? w[c] : r(ppl), comment: (Math.random() < .2 || ["paddel","held","clown","spruch"].includes(c)) ? r(cm) : null }); }
   RATINGS.forEach(x => { for (let i = 0; i < 6; i++) out.push({ id: 900 + i, ts: new Date().toISOString(), day: dayOf(), category: x.id, score: 3 + Math.floor(Math.random() * 3) }); });
   return out;
 }

@@ -14,16 +14,16 @@ const PEOPLE = [
 ];
 
 const CATEGORIES = [
-  { id: "paddel", emoji: "🏓", name: "Paddel des Tages", hint: "Peinlichster / dümmster Moment", bad: true },
-  { id: "held", emoji: "🦸", name: "Held/in des Tages", hint: "Rettung, gute Tat, Glanzleistung" },
+  { id: "paddel", need: true, ph: "Was ist passiert? Erzähl die Geschichte…", emoji: "🏓", name: "Paddel des Tages", hint: "Peinlichster / dümmster Moment", bad: true },
+  { id: "held", need: true, ph: "Was hat er/sie Heldenhaftes getan?", emoji: "🦸", name: "Held/in des Tages", hint: "Rettung, gute Tat, Glanzleistung" },
   { id: "koch", emoji: "👨‍🍳", name: "Küchenchef/in", hint: "Lecker gekocht" },
   { id: "spuel", emoji: "🧹", name: "Spülmaschinen-Retter/in", hint: "Aufgeräumt ohne Aufforderung" },
   { id: "schlaf", emoji: "😴", name: "Schlafmütze", hint: "Zuletzt aufgestanden / zuerst eingeschlafen" },
   { id: "strand", emoji: "🏖️", name: "Strandprofi", hint: "Wind, Wellen, Wetterfest" },
   { id: "spiel", emoji: "🎲", name: "Spielegott/-göttin", hint: "Brettspiel- und Kartenglück" },
-  { id: "clown", emoji: "🤡", name: "Clown des Tages", hint: "Lacher des Tages" },
+  { id: "clown", need: true, ph: "Was war der Lacher?", emoji: "🤡", name: "Clown des Tages", hint: "Lacher des Tages" },
   { id: "stimmung", emoji: "🍺", name: "Stimmungskanone", hint: "Gute Laune verbreitet" },
-  { id: "spruch", emoji: "🗯️", name: "Spruch des Tages", hint: "Zitat im Kommentar festhalten" },
+  { id: "spruch", need: true, ph: "Das Zitat im Wortlaut…", emoji: "🗯️", name: "Spruch des Tages", hint: "Zitat im Kommentar festhalten" },
 ];
 
 const RATINGS = [
