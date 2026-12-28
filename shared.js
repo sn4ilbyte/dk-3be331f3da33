@@ -15,9 +15,9 @@ const PEOPLE = [
 
 // Personenbezogene Kategorien (Person wählen + Begründung)
 const CATEGORIES = [
-  { id: "paddel", need: true, ph: "Was ist passiert? Erzähl die Geschichte…", emoji: "🏓", name: "Paddel des Tages", hint: "Peinlichster / dümmster Moment", bad: true },
+  { id: "paddel", need: true, ph: "Was ist passiert? Erzähl die Geschichte…", emoji: "🤦", name: "Paddel des Tages", hint: "Peinlichster / dümmster Moment", bad: true },
   { id: "held", need: true, ph: "Was hat er/sie Heldenhaftes getan?", emoji: "🦸", name: "Held/in des Tages", hint: "Rettung, gute Tat, Glanzleistung" },
-  { id: "spass", need: true, ph: "Wie hat er/sie die Stimmung gehoben?", emoji: "☀️", name: "Sonnenschein des Tages", hint: "Hat gute Laune / Spaß verbreitet" },
+  { id: "spass", need: true, ph: "Was war der Spaß / der Witz?", emoji: "🃏", name: "Witzbold des Tages", hint: "Hat für Lacher und gute Laune gesorgt" },
   { id: "schlaf", emoji: "😴", name: "Schlafmütze", hint: "Zuletzt aufgestanden / zuerst eingeschlafen" },
   { id: "spiel", emoji: "🎲", name: "Spielegott/-göttin", hint: "Brettspiel- und Kartenglück" },
   { id: "spruch", need: true, ph: "Das Zitat im Wortlaut…", emoji: "🗯️", name: "Spruch des Tages", hint: "Zitat festhalten" },

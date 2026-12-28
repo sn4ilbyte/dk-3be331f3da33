@@ -89,7 +89,7 @@ function revealCard(list, c) {
   revT.push(setTimeout(() => {
     tease.replaceWith(el("div", { class: "pop" }, t[0][0]), el("div", { class: "mut" }, t[0][1] + (t[0][1] === 1 ? " Stimme" : " Stimmen") + (t[1] ? (t[1][1] === t[0][1] ? " · Gleichstand mit " : " · vor ") + t[1][0] + " (" + t[1][1] + ")" : "")));
     why.forEach(v => card.append(el("div", { class: "q", style: "text-align:left;max-width:800px;margin:10px auto 0" }, "„" + v.comment + "“")));
-    confetti(c.bad ? "🏓" : c.emoji);
+    confetti(c.emoji);
   }, 3500));
   return card;
 }
