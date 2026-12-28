@@ -13,22 +13,24 @@ const PEOPLE = [
   { n: "Carla", kid: true }, { n: "Till", kid: true },
 ];
 
+// Personenbezogene Kategorien (Person wählen + Begründung)
 const CATEGORIES = [
   { id: "paddel", need: true, ph: "Was ist passiert? Erzähl die Geschichte…", emoji: "🏓", name: "Paddel des Tages", hint: "Peinlichster / dümmster Moment", bad: true },
   { id: "held", need: true, ph: "Was hat er/sie Heldenhaftes getan?", emoji: "🦸", name: "Held/in des Tages", hint: "Rettung, gute Tat, Glanzleistung" },
-  { id: "koch", emoji: "👨‍🍳", name: "Küchenchef/in", hint: "Lecker gekocht" },
-  { id: "spuel", emoji: "🧹", name: "Spülmaschinen-Retter/in", hint: "Aufgeräumt ohne Aufforderung" },
+  { id: "spass", need: true, ph: "Wie hat er/sie die Stimmung gehoben?", emoji: "☀️", name: "Sonnenschein des Tages", hint: "Hat gute Laune / Spaß verbreitet" },
   { id: "schlaf", emoji: "😴", name: "Schlafmütze", hint: "Zuletzt aufgestanden / zuerst eingeschlafen" },
-  { id: "strand", emoji: "🏖️", name: "Strandprofi", hint: "Wind, Wellen, Wetterfest" },
   { id: "spiel", emoji: "🎲", name: "Spielegott/-göttin", hint: "Brettspiel- und Kartenglück" },
-  { id: "clown", need: true, ph: "Was war der Lacher?", emoji: "🤡", name: "Clown des Tages", hint: "Lacher des Tages" },
-  { id: "stimmung", emoji: "🍺", name: "Stimmungskanone", hint: "Gute Laune verbreitet" },
-  { id: "spruch", need: true, ph: "Das Zitat im Wortlaut…", emoji: "🗯️", name: "Spruch des Tages", hint: "Zitat im Kommentar festhalten" },
+  { id: "spruch", need: true, ph: "Das Zitat im Wortlaut…", emoji: "🗯️", name: "Spruch des Tages", hint: "Zitat festhalten" },
+];
+// Tagesbezogene Kategorien (keine Person)
+const DAYCATS = [
+  { id: "highlight", need: true, ph: "Was war heute das Highlight?", emoji: "✨", name: "Highlight des Tages", hint: "Das Beste heute" },
+  { id: "lowlight", need: true, ph: "Was war heute das Lowlight?", emoji: "🌧️", name: "Lowlight des Tages", hint: "Das Blödeste heute", bad: true },
+  { id: "essen", emoji: "🍽️", name: "Essen des Tages", hint: "Sterne + was gab's / welche Gruppe", stars: true },
 ];
 
 const RATINGS = [
   { id: "r_haus", emoji: "🏠", name: "Haus" },
-  { id: "r_essen", emoji: "🍽️", name: "Essen" },
   { id: "r_wetter", emoji: "🌦️", name: "Wetter" },
   { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag" },
 ];

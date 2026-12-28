@@ -18,7 +18,7 @@ textarea{width:100%;font-size:16px;border-radius:14px;padding:10px;min-height:80
 </style></head><body>
 <h1>🕯️ Dänemark-Awards</h1>
 <p class="s">Hygge-Zeit! Kurz abstimmen – so oft du willst, anonym. 🇩🇰 <span id="demo" class="demo" hidden>DEMO-Modus</span></p>
-<div class="tabs"><button id="t1" class="sel">Personen</button><button id="t2">Aufenthalt</button></div>
+<div class="tabs"><button id="t1" class="sel">Personen</button><button id="t2">Tag</button><button id="t3">Aufenthalt</button></div>
 <div id="view"></div>
 <div id="toast">🎉</div>
 <script src="config.js"></script><script src="shared.js"></script>
@@ -26,8 +26,8 @@ textarea{width:100%;font-size:16px;border-radius:14px;padding:10px;min-height:80
 const view = document.getElementById("view");
 document.getElementById("demo").hidden = !API.demo;
 let kids = false;
-const tab = n => { t1.classList.toggle("sel", n == 1); t2.classList.toggle("sel", n == 2); n == 1 ? cats() : ratings(); };
-t1.onclick = () => tab(1); t2.onclick = () => tab(2);
+const tab = n => { [t1, t2, t3].forEach((b, i) => b.classList.toggle("sel", i + 1 == n)); [cats, dayCats, ratings][n - 1](); };
+t1.onclick = () => tab(1); t2.onclick = () => tab(2); t3.onclick = () => tab(3);
 
 const toast = t => { const e = document.getElementById("toast"); e.textContent = t; e.style.opacity = 1; setTimeout(() => e.style.opacity = 0, 1200); };
 const limitOk = () => {
@@ -42,8 +42,8 @@ async function send(row) {
 }
 
 function cats() {
-  view.replaceChildren(el("div", { class: "grid" }, CATEGORIES.map((c, i) =>
-    el("button", { class: "cat" + (i < 2 ? " " : ""), onclick: () => pick(c) },
+  view.replaceChildren(el("div", { class: "grid" }, CATEGORIES.map(c =>
+    el("button", { class: "cat", onclick: () => pick(c) },
       el("b", {}, c.emoji), c.name, el("small", {}, c.hint)))));
 }
 function pick(c) {
@@ -64,9 +64,27 @@ function pick(c) {
     el("div", { class: "s" }, c.need ? "Begründung (Pflicht – das macht es erst lustig!)" : "Begründung (optional)"), ta, go);
   draw();
 }
-function ratings() {
-  const vals = {}, ta = el("textarea", { maxlength: 300, placeholder: "Highlight oder Meckerecke (optional)" });
+function dayCats() {
+  view.replaceChildren(el("div", { class: "s" }, "Allgemein zum Tag – ohne Person:"), el("div", { class: "grid" }, DAYCATS.map(c =>
+    el("button", { class: "cat", onclick: () => dayForm(c) }, el("b", {}, c.emoji), c.name, el("small", {}, c.hint)))));
+}
+function dayForm(c) {
+  let score = 0;
+  const ta = el("textarea", { maxlength: 300, placeholder: (c.stars ? "Was gab's / welche Kochgruppe? Wie war's?" : c.ph) + (c.need ? "" : " (optional)") });
   const go = el("button", { class: "go", disabled: "" }, "Abschicken");
+  const ready = () => { go.disabled = c.stars ? !score : ta.value.trim().length < 3; };
+  ta.addEventListener("input", ready);
+  const st = el("div", { class: "stars" });
+  const draw = () => st.replaceChildren(...[1, 2, 3, 4, 5].map(n => el("button", { class: score >= n ? "sel" : "", onclick: () => { score = n; ready(); draw(); } }, "★")));
+  draw();
+  go.onclick = async () => { go.disabled = true; if (await send({ category: c.id, score: c.stars ? score : null, comment: ta.value.trim() || null })) dayCats(); else go.disabled = false; };
+  view.replaceChildren(el("button", { class: "back", onclick: dayCats }, "← zurück"), el("h2", {}, c.emoji + " " + c.name),
+    ...(c.stars ? [st] : []), ta, go);
+}
+function ratings() {
+  const vals = {}, ta = el("textarea", { maxlength: 300, placeholder: "Sonstiges Feedback zum Aufenthalt (optional)" });
+  const go = el("button", { class: "go", disabled: "" }, "Abschicken");
+  ta.addEventListener("input", () => { if (ta.value.trim()) go.disabled = false; });
   const rows = RATINGS.map(r => {
     const st = el("div", { class: "stars" });
     const draw = () => st.replaceChildren(...[1, 2, 3, 4, 5].map(n => el("button", { class: vals[r.id] >= n ? "sel" : "", onclick: () => { vals[r.id] = n; go.disabled = false; draw(); } }, "★")));
