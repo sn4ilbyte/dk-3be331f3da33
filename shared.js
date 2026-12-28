@@ -77,3 +77,10 @@ const deviceId = () => {
   let d = localStorage.getItem("dev"); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem("dev", d); }
   return d;
 };
+
+// Sanfter Schneefall (Deko)
+document.addEventListener("DOMContentLoaded", () => {
+  const w = el("div", { id: "snow" });
+  for (let i = 0; i < 22; i++) w.append(el("span", { style: `left:${Math.random() * 100}%;font-size:${10 + Math.random() * 14}px;animation-duration:${9 + Math.random() * 10}s;animation-delay:-${Math.random() * 15}s` }, "❄"));
+  document.body.prepend(w);
+});
