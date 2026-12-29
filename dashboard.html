@@ -23,7 +23,7 @@ h1{margin:0;font-size:26px}
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612292050"></script><script src="shared.js?v=202612292050"></script>
+<script src="config.js?v=202612292053"></script><script src="shared.js?v=202612292053"></script>
 <script>
 let mode = "today", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -59,7 +59,7 @@ function listCard(list, c, big) {
   const items = list.filter(v => v.category === c.id && v.comment);
   const card = el("div", { class: "card" + (big ? " big" : "") }, el("h3", {}, c.emoji + " " + c.name));
   items.slice(0, big ? 8 : 5).forEach(v => card.append(el("div", { class: "q" }, v.comment)));
-  if (!items.length) card.append(el("div", { class: "mut" }, "Noch nichts."));
+  if (!items.length) card.append(el("div", { class: "mut" }, "Noch keine Sprüche."));
   return card;
 }
 function essenCard(list, big) {
@@ -86,10 +86,10 @@ function ratingCard(list, daily) {
   return card;
 }
 function quotesCard(list) {
-  const card = el("div", { class: "card big" }, el("h3", {}, "🗯️ Zitate & Kommentare"));
-  list.filter(v => v.comment).slice(0, 12).forEach(v => card.append(el("div", { class: "q" },
-    el("b", {}, name(v.category).emoji + " " + (v.target || "").split("+").join(" & ")), " ", v.comment)));
-  if (card.children.length === 1) card.append(el("div", { class: "mut" }, "Noch nichts."));
+  const card = el("div", { class: "card big" }, el("h3", {}, "🗯️ Sprüche des Tages"));
+  list.filter(v => v.category === "spruch" && v.comment).slice(0, 20).forEach(v => card.append(el("div", { class: "q" },
+    el("b", {}, (v.target || "").split("+").join(" & ") + ": "), "„" + v.comment + "“")));
+  if (card.children.length === 1) card.append(el("div", { class: "mut" }, "Noch keine Sprüche."));
   return card;
 }
 let revT = [];
