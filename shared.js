@@ -35,9 +35,9 @@ const RATINGS = [
   { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag", daily: true, hint: "Für heute – pro Tag zählt deine letzte Bewertung." },
 ];
 const INFO = {
-  1: "ℹ️ Personen-Awards: so oft du willst, jede Stimme zählt (max. 30 Stimmen pro Tag und Gerät).",
-  2: "📅 Alles hier gilt für HEUTE. Highlight/Lowlight gern mehrmals, Essen bei jeder Mahlzeit einmal (es kochen ja verschiedene Gruppen). Wetter & Ausflug: pro Tag zählt deine letzte Bewertung.",
-  3: "🏠 Das hier gilt für den GANZEN URLAUB, nicht für einen Tag. Jederzeit änderbar – es zählt deine letzte Bewertung.",
+  1: "📅 Gilt für HEUTE ({d}): Wer war heute Paddel, Held …? So oft du willst, jede Stimme zählt für den Tag und fließt in die Gesamtwertung ein (max. 30 Stimmen pro Tag und Gerät).",
+  2: "📅 Gilt für HEUTE ({d}): Highlight/Lowlight gern mehrmals, Essen bei jeder Mahlzeit einmal (es kochen ja verschiedene Gruppen). Wetter & Ausflug: pro Tag zählt deine letzte Bewertung.",
+  3: "🏠 Gilt für den GANZEN URLAUB, nicht für einen Tag. Jederzeit änderbar – es zählt deine letzte Bewertung.",
 };
 
 const dayOf = (d = new Date()) => {
