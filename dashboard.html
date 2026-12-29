@@ -63,11 +63,19 @@ function essenCard(list, big) {
   if (!items.length) card.append(el("div", { class: "mut" }, "Noch keine Bewertung."));
   return card;
 }
+const latest = (arr, keyFn) => { const m = new Map(); arr.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(v => m.set(keyFn(v), v)); return [...m.values()]; };
+const avgOf = a => a.length ? (a.reduce((x, y) => x + y.score, 0) / a.length).toFixed(1) : "–";
 function ratingCard(list) {
-  const card = el("div", { class: "card" }, el("h3", {}, "⭐ Aufenthalt (Ø)"));
+  const card = el("div", { class: "card big" }, el("h3", {}, "⭐ Aufenthalt (Ø)")), dev = v => v.device || v.id;
   RATINGS.forEach(r => {
-    const s = list.filter(v => v.category === r.id && v.score).map(v => v.score);
-    card.append(el("div", { class: "bar" }, el("span", {}, r.emoji + " " + r.name), s.length ? (s.reduce((a, b) => a + b) / s.length).toFixed(1) + " (" + s.length + ")" : "–"));
+    const raw = (r.daily ? list : votes).filter(v => v.category === r.id && v.score);
+    const s = latest(raw, r.daily ? v => dev(v) + "|" + v.day : dev);
+    card.append(el("div", { class: "bar" }, el("span", {}, r.emoji + " " + r.name), avgOf(s) + " (" + s.length + (r.daily ? "" : " Personen") + ")"));
+    if (r.daily && mode !== "today") {
+      const byDay = {}; s.forEach(v => (byDay[v.day] = byDay[v.day] || []).push(v));
+      card.append(el("div", { class: "mut" }, Object.keys(byDay).sort().map(dy => dy.slice(8) + "." + dy.slice(5, 7) + ". " + avgOf(byDay[dy])).join("  ·  ")));
+    }
+    raw.filter(v => v.comment).slice(0, 2).forEach(v => card.append(el("div", { class: "q" }, v.comment)));
   });
   return card;
 }

@@ -30,10 +30,15 @@ const DAYCATS = [
 ];
 
 const RATINGS = [
-  { id: "r_haus", emoji: "🏠", name: "Haus" },
-  { id: "r_wetter", emoji: "🌦️", name: "Wetter" },
-  { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag" },
+  { id: "r_haus", emoji: "🏠", name: "Haus", hint: "Gesamteindruck – jederzeit neu bewertbar, es zählt deine letzte Bewertung." },
+  { id: "r_wetter", emoji: "🌦️", name: "Wetter", daily: true, hint: "Täglich – pro Tag zählt deine letzte Bewertung." },
+  { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag", daily: true, hint: "Täglich – pro Tag zählt deine letzte Bewertung." },
 ];
+const INFO = {
+  1: "ℹ️ Personen-Awards: so oft du willst, jede Stimme zählt (max. 30 Stimmen pro Tag und Gerät).",
+  2: "ℹ️ Highlight/Lowlight: gern mehrmals am Tag. Essen: bitte bei jeder Mahlzeit einmal bewerten (es kochen ja verschiedene Gruppen).",
+  3: "ℹ️ Haus = Gesamteindruck, jederzeit änderbar, die letzte Bewertung zählt. Wetter & Ausflug = täglich, pro Tag zählt die letzte. Kommentar immer möglich.",
+};
 
 const dayOf = (d = new Date()) => {
   const p = n => String(n).padStart(2, "0");

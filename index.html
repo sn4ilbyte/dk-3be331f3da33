@@ -14,11 +14,13 @@ textarea{width:100%;font-size:16px;border-radius:14px;padding:10px;min-height:80
 .tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;padding:8px}
 .stars button{font-size:26px;padding:4px 9px;border-radius:12px}.row{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
 #toast{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:44px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:9}
+.cin{width:100%;margin-top:6px;font:inherit;font-size:15px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--paper);color:var(--ink)}
 .demo{padding:3px 8px;border-radius:8px;font-size:12px}
 </style></head><body>
 <h1>🧨 Danish Dynamite Detector</h1>
 <p class="s">Feedback is King! Was ist passiert? <span id="demo" class="demo" hidden>DEMO-Modus</span></p>
 <div class="tabs"><button id="t1" class="sel">Personen</button><button id="t2">Tag</button><button id="t3">Aufenthalt</button></div>
+<div id="info" class="s"></div>
 <div id="view"></div>
 <div id="toast">🎉</div>
 <script src="config.js"></script><script src="shared.js"></script>
@@ -26,7 +28,7 @@ textarea{width:100%;font-size:16px;border-radius:14px;padding:10px;min-height:80
 const view = document.getElementById("view");
 document.getElementById("demo").hidden = !API.demo;
 let kids = false;
-const tab = n => { [t1, t2, t3].forEach((b, i) => b.classList.toggle("sel", i + 1 == n)); [cats, dayCats, ratings][n - 1](); };
+const tab = n => { [t1, t2, t3].forEach((b, i) => b.classList.toggle("sel", i + 1 == n)); document.getElementById("info").textContent = INFO[n]; [cats, dayCats, ratings][n - 1](); };
 t1.onclick = () => tab(1); t2.onclick = () => tab(2); t3.onclick = () => tab(3);
 
 const toast = t => { const e = document.getElementById("toast"); e.textContent = t; e.style.opacity = 1; setTimeout(() => e.style.opacity = 0, 1200); };
@@ -82,21 +84,24 @@ function dayForm(c) {
     ...(c.stars ? [st] : []), ta, go);
 }
 function ratings() {
-  const vals = {}, ta = el("textarea", { maxlength: 300, placeholder: "Sonstiges Feedback zum Aufenthalt (optional)" });
+  const vals = {}, cm = {}, ta = el("textarea", { maxlength: 300, placeholder: "Sonstiges Feedback zum Aufenthalt (optional)" });
   const go = el("button", { class: "go", disabled: "" }, "Abschicken");
   ta.addEventListener("input", () => { if (ta.value.trim()) go.disabled = false; });
   const rows = RATINGS.map(r => {
     const st = el("div", { class: "stars" });
     const draw = () => st.replaceChildren(...[1, 2, 3, 4, 5].map(n => el("button", { class: vals[r.id] >= n ? "sel" : "", onclick: () => { vals[r.id] = n; go.disabled = false; draw(); } }, "★")));
-    draw(); return el("div", { class: "row" }, el("span", {}, r.emoji + " " + r.name), st);
+    const ci = el("input", { type: "text", maxlength: 300, placeholder: "Kommentar (optional)", class: "cin" });
+    ci.addEventListener("input", () => { cm[r.id] = ci.value.trim(); });
+    draw();
+    return el("div", { class: "card", style: "margin:10px 0" }, el("div", { class: "row" }, el("b", {}, r.emoji + " " + r.name), st), el("small", { class: "s" }, r.hint), ci);
   });
   go.onclick = async () => {
     go.disabled = true; let ok = true;
-    for (const [k, v] of Object.entries(vals)) ok = (await send({ category: k, score: v })) && ok;
+    for (const [k, v] of Object.entries(vals)) ok = (await send({ category: k, score: v, comment: cm[k] || null })) && ok;
     if (ta.value.trim()) ok = (await send({ category: "freitext", comment: ta.value.trim() })) && ok;
     if (ok) ratings(); else go.disabled = false;
   };
   view.replaceChildren(...rows, ta, go);
 }
-cats();
+tab(1);
 </script></body></html>
