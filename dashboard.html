@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Danish Dynamite Detector – Dashboard</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=202612290953">
 <style>
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .bar i{display:block;height:14px;background:var(--acc);border-radius:7px;min-width:3px}.bar span{min-width:70px}
@@ -23,7 +23,7 @@ h1{margin:0;font-size:26px}
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js"></script><script src="shared.js"></script>
+<script src="config.js?v=202612290953"></script><script src="shared.js?v=202612290953"></script>
 <script>
 let mode = "today", votes = [], rot = null, pi = 0;
 const name = id => (CATEGORIES.find(c => c.id === id) || DAYCATS.find(c => c.id === id) || RATINGS.find(c => c.id === id) || { emoji: "💬", name: id });
