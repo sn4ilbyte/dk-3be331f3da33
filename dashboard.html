@@ -23,7 +23,7 @@ h1{margin:0;font-size:26px}
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612292027"></script><script src="shared.js?v=202612292027"></script>
+<script src="config.js?v=202612292050"></script><script src="shared.js?v=202612292050"></script>
 <script>
 let mode = "today", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -42,8 +42,10 @@ b4.onclick = () => {
   const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })), download: "awards.csv" }); a.click();
 };
 function tally(list, cat) {
-  const m = {}; list.filter(v => v.category === cat && v.target).forEach(v => v.target.split("+").forEach(n => m[n] = (m[n] || 0) + 1));
-  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  // Zählung pro Person; Personen, die immer nur gemeinsam genannt wurden (identische Stimmen), werden als Gruppe zusammengefasst
+  const m = {}; list.filter(v => v.category === cat && v.target).forEach((v, i) => v.target.split("+").forEach(n => (m[n] = m[n] || []).push(v.id ?? i)));
+  const g = {}; Object.entries(m).forEach(([n, ids]) => { const k = ids.slice().sort().join(","); (g[k] = g[k] || { names: [], k: ids.length }).names.push(n); });
+  return Object.values(g).map(x => [x.names.sort().join(" & "), x.k]).sort((a, b) => b[1] - a[1]);
 }
 function catCard(list, c, big) {
   const t = tally(list, c.id), max = t[0]?.[1] || 1;
@@ -97,7 +99,7 @@ function revealCard(list, c) {
   if (!t.length) { card.append(el("div", { class: "tease" }, "Heute keine Stimmen – alle brav? 🤔")); return card; }
   const tease = el("div", { class: "tease" }, "Und der/die Gewinner/in ist", el("span", { class: "dots" }, el("span", {}, "."), el("span", {}, "."), el("span", {}, ".")));
   card.append(tease);
-  const why = list.filter(v => v.category === c.id && v.target.split("+").includes(t[0][0]) && v.comment).slice(0, 3);
+  const why = list.filter(v => v.category === c.id && v.target.split("+").includes(t[0][0].split(" & ")[0]) && v.comment).slice(0, 3);
   revT.push(setTimeout(() => {
     tease.replaceWith(el("div", { class: "pop" }, t[0][0]), el("div", { class: "mut" }, t[0][1] + (t[0][1] === 1 ? " Stimme" : " Stimmen") + (t[1] ? (t[1][1] === t[0][1] ? " · Gleichstand mit " : " · vor ") + t[1][0] + " (" + t[1][1] + ")" : "")));
     why.forEach(v => card.append(el("div", { class: "q", style: "text-align:left;max-width:800px;margin:10px auto 0" }, "„" + v.comment + "“")));
