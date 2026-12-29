@@ -65,9 +65,9 @@ function essenCard(list, big) {
 }
 const latest = (arr, keyFn) => { const m = new Map(); arr.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(v => m.set(keyFn(v), v)); return [...m.values()]; };
 const avgOf = a => a.length ? (a.reduce((x, y) => x + y.score, 0) / a.length).toFixed(1) : "–";
-function ratingCard(list) {
-  const card = el("div", { class: "card big" }, el("h3", {}, "⭐ Aufenthalt (Ø)")), dev = v => v.device || v.id;
-  RATINGS.forEach(r => {
+function ratingCard(list, daily) {
+  const card = el("div", { class: "card" + (daily ? "" : " big") }, el("h3", {}, daily ? "📅 Tagesbewertung (Ø)" : "🏠 Gesamtbewertung Urlaub (Ø)")), dev = v => v.device || v.id;
+  RATINGS.filter(r => !!r.daily === daily).forEach(r => {
     const raw = (r.daily ? list : votes).filter(v => v.category === r.id && v.score);
     const s = latest(raw, r.daily ? v => dev(v) + "|" + v.day : dev);
     card.append(el("div", { class: "bar" }, el("span", {}, r.emoji + " " + r.name), avgOf(s) + " (" + s.length + (r.daily ? "" : " Personen") + ")"));
@@ -106,11 +106,11 @@ function render() {
   const list = mode === "today" ? votes.filter(v => v.day === dayOf()) : votes;
   const main = document.getElementById("main"); let cards;
   if (mode === "pres") {
-    const today = votes.filter(v => v.day === dayOf()), all = [...CATEGORIES.filter(c => c.id !== "spruch").map(c => () => revealCard(today, c)), () => listCard(today, DAYCATS[0], true), () => listCard(today, DAYCATS[1], true), () => essenCard(today, true), () => ratingCard(votes), () => quotesCard(votes.filter(v => v.day === dayOf()))];
+    const today = votes.filter(v => v.day === dayOf()), all = [...CATEGORIES.filter(c => c.id !== "spruch").map(c => () => revealCard(today, c)), () => listCard(today, DAYCATS[0], true), () => listCard(today, DAYCATS[1], true), () => essenCard(today, true), () => ratingCard(votes, true), () => ratingCard(votes, false), () => quotesCard(votes.filter(v => v.day === dayOf()))];
     cards = [all[pi % all.length]()];
   } else cards = [catCard(list, CATEGORIES[0], true), catCard(list, CATEGORIES[1], true),
     ...CATEGORIES.slice(2).filter(c => c.id !== "spruch").map(c => catCard(list, c)),
-    listCard(list, DAYCATS[0]), listCard(list, DAYCATS[1]), essenCard(list), ratingCard(list), quotesCard(list)];
+    listCard(list, DAYCATS[0]), listCard(list, DAYCATS[1]), essenCard(list), ratingCard(list, true), ratingCard(list, false), quotesCard(list)];
   main.replaceChildren(...cards);
 }
 const DEMO = new URLSearchParams(location.search).has("demo");

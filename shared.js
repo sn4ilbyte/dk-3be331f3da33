@@ -30,14 +30,14 @@ const DAYCATS = [
 ];
 
 const RATINGS = [
-  { id: "r_haus", emoji: "🏠", name: "Haus", hint: "Gesamteindruck – jederzeit neu bewertbar, es zählt deine letzte Bewertung." },
-  { id: "r_wetter", emoji: "🌦️", name: "Wetter", daily: true, hint: "Täglich – pro Tag zählt deine letzte Bewertung." },
-  { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag", daily: true, hint: "Täglich – pro Tag zählt deine letzte Bewertung." },
+  { id: "r_haus", emoji: "🏠", name: "Haus", hint: "Gesamtnote für den ganzen Urlaub – jederzeit neu bewertbar, es zählt deine letzte." },
+  { id: "r_wetter", emoji: "🌦️", name: "Wetter", daily: true, hint: "Für heute – pro Tag zählt deine letzte Bewertung." },
+  { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag", daily: true, hint: "Für heute – pro Tag zählt deine letzte Bewertung." },
 ];
 const INFO = {
   1: "ℹ️ Personen-Awards: so oft du willst, jede Stimme zählt (max. 30 Stimmen pro Tag und Gerät).",
-  2: "ℹ️ Highlight/Lowlight: gern mehrmals am Tag. Essen: bitte bei jeder Mahlzeit einmal bewerten (es kochen ja verschiedene Gruppen).",
-  3: "ℹ️ Haus = Gesamteindruck, jederzeit änderbar, die letzte Bewertung zählt. Wetter & Ausflug = täglich, pro Tag zählt die letzte. Kommentar immer möglich.",
+  2: "📅 Alles hier gilt für HEUTE. Highlight/Lowlight gern mehrmals, Essen bei jeder Mahlzeit einmal (es kochen ja verschiedene Gruppen). Wetter & Ausflug: pro Tag zählt deine letzte Bewertung.",
+  3: "🏠 Das hier gilt für den GANZEN URLAUB, nicht für einen Tag. Jederzeit änderbar – es zählt deine letzte Bewertung.",
 };
 
 const dayOf = (d = new Date()) => {
