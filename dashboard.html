@@ -38,7 +38,7 @@ b4.onclick = () => {
   const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })), download: "awards.csv" }); a.click();
 };
 function tally(list, cat) {
-  const m = {}; list.filter(v => v.category === cat && v.target).forEach(v => m[v.target] = (m[v.target] || 0) + 1);
+  const m = {}; list.filter(v => v.category === cat && v.target).forEach(v => v.target.split("+").forEach(n => m[n] = (m[n] || 0) + 1));
   return Object.entries(m).sort((a, b) => b[1] - a[1]);
 }
 function catCard(list, c, big) {
@@ -74,7 +74,7 @@ function ratingCard(list) {
 function quotesCard(list) {
   const card = el("div", { class: "card big" }, el("h3", {}, "🗯️ Zitate & Kommentare"));
   list.filter(v => v.comment).slice(0, 12).forEach(v => card.append(el("div", { class: "q" },
-    el("b", {}, name(v.category).emoji + " " + (v.target || "")), " ", v.comment)));
+    el("b", {}, name(v.category).emoji + " " + (v.target || "").split("+").join(" & ")), " ", v.comment)));
   if (card.children.length === 1) card.append(el("div", { class: "mut" }, "Noch nichts."));
   return card;
 }
@@ -85,7 +85,7 @@ function revealCard(list, c) {
   if (!t.length) { card.append(el("div", { class: "tease" }, "Heute keine Stimmen – alle brav? 🤔")); return card; }
   const tease = el("div", { class: "tease" }, "Und der/die Gewinner/in ist", el("span", { class: "dots" }, el("span", {}, "."), el("span", {}, "."), el("span", {}, ".")));
   card.append(tease);
-  const why = list.filter(v => v.category === c.id && v.target === t[0][0] && v.comment).slice(0, 3);
+  const why = list.filter(v => v.category === c.id && v.target.split("+").includes(t[0][0]) && v.comment).slice(0, 3);
   revT.push(setTimeout(() => {
     tease.replaceWith(el("div", { class: "pop" }, t[0][0]), el("div", { class: "mut" }, t[0][1] + (t[0][1] === 1 ? " Stimme" : " Stimmen") + (t[1] ? (t[1][1] === t[0][1] ? " · Gleichstand mit " : " · vor ") + t[1][0] + " (" + t[1][1] + ")" : "")));
     why.forEach(v => card.append(el("div", { class: "q", style: "text-align:left;max-width:800px;margin:10px auto 0" }, "„" + v.comment + "“")));

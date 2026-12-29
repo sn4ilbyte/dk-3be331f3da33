@@ -47,20 +47,20 @@ function cats() {
       el("b", {}, c.emoji), c.name, el("small", {}, c.hint)))));
 }
 function pick(c) {
-  let target = null;
+  const MAXP = 4; let sel = [];
   const names = el("div", { class: "chips" });
   const ta = el("textarea", { maxlength: 300, placeholder: (c.ph || "Warum? Was ist passiert?") + (c.need ? "" : " (optional)"), required: c.need ? "" : null });
-  const need = !!c.need, ready = () => { go.disabled = !target || (need && ta.value.trim().length < 3); };
+  const need = !!c.need, ready = () => { go.disabled = !sel.length || (need && ta.value.trim().length < 3); };
   ta.addEventListener("input", ready);
   const go = el("button", { class: "go", disabled: "" }, "Abschicken");
   const draw = () => {
     names.replaceChildren(...PEOPLE.filter(p => isAvailable(p) && (!p.kid || kids)).map(p =>
-      el("button", { class: target === p.n ? "sel" : "", onclick: () => { target = p.n; ready(); draw(); } }, p.n)));
+      el("button", { class: sel.includes(p.n) ? "sel" : "", onclick: () => { if (sel.includes(p.n)) sel = sel.filter(x => x !== p.n); else if (sel.length < MAXP) sel.push(p.n); else toast("Max. " + MAXP + " Personen"); ready(); draw(); } }, (sel.includes(p.n) ? "✓ " : "") + p.n)));
   };
-  go.onclick = async () => { go.disabled = true; if (await send({ category: c.id, target, comment: ta.value.trim() || null })) cats(); else go.disabled = false; };
+  go.onclick = async () => { go.disabled = true; if (await send({ category: c.id, target: sel.join("+"), comment: ta.value.trim() || null })) cats(); else go.disabled = false; };
   const kidBox = el("label", {}, el("input", { type: "checkbox", onchange: e => { kids = e.target.checked; draw(); } }), " auch Kinder nominieren");
   view.replaceChildren(el("button", { class: "back", onclick: cats }, "← zurück"),
-    el("h2", {}, c.emoji + " " + c.name), el("div", { class: "s" }, "Wer?"), names, kidBox,
+    el("h2", {}, c.emoji + " " + c.name), el("div", { class: "s" }, "Wer? (bei gemeinsamen Aktionen mehrere antippen, max. 4)"), names, kidBox,
     el("div", { class: "s" }, c.need ? "Begründung (Pflicht – das macht es erst lustig!)" : "Begründung (optional)"), ta, go);
   draw();
 }
