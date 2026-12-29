@@ -17,7 +17,7 @@ textarea{width:100%;font-size:16px;border-radius:14px;padding:10px;min-height:80
 .demo{padding:3px 8px;border-radius:8px;font-size:12px}
 </style></head><body>
 <h1>🧨 Danish Dynamite Detector</h1>
-<p class="s">Hygge-Zeit! Kurz abstimmen – so oft du willst, anonym. 🇩🇰 <span id="demo" class="demo" hidden>DEMO-Modus</span></p>
+<p class="s">Feedback is King! Was ist passiert? <span id="demo" class="demo" hidden>DEMO-Modus</span></p>
 <div class="tabs"><button id="t1" class="sel">Personen</button><button id="t2">Tag</button><button id="t3">Aufenthalt</button></div>
 <div id="view"></div>
 <div id="toast">🎉</div>
@@ -60,7 +60,7 @@ function pick(c) {
   go.onclick = async () => { go.disabled = true; if (await send({ category: c.id, target: sel.join("+"), comment: ta.value.trim() || null })) cats(); else go.disabled = false; };
   const kidBox = el("label", {}, el("input", { type: "checkbox", onchange: e => { kids = e.target.checked; draw(); } }), " auch Kinder nominieren");
   view.replaceChildren(el("button", { class: "back", onclick: cats }, "← zurück"),
-    el("h2", {}, c.emoji + " " + c.name), el("div", { class: "s" }, "Wer? (bei gemeinsamen Aktionen mehrere antippen, max. 4)"), names, kidBox,
+    el("h2", {}, c.emoji + " " + c.name), el("div", { class: "s" }, "Wer? Bei gemeinsamen Aktionen mehrere antippen (max. 4 pro Stimme – bei mehr einfach zwei Stimmen abgeben)"), names, kidBox,
     el("div", { class: "s" }, c.need ? "Begründung (Pflicht – das macht es erst lustig!)" : "Begründung (optional)"), ta, go);
   draw();
 }
