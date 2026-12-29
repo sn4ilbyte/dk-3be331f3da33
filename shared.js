@@ -8,7 +8,7 @@ const CONFIG = Object.assign({
 const PEOPLE = [
   { n: "Lennart" }, { n: "Jule" }, { n: "Marco" }, { n: "Sophie" }, { n: "Tim" },
   { n: "Jenny" }, { n: "Juli" }, { n: "Mitty" },
-  { n: "Esther", from: "2026-12-30T18:00" }, { n: "Martin", from: "2026-12-30T18:00" },
+  { n: "Esther", from: "2026-12-30T20:00" }, { n: "Martin", from: "2026-12-30T20:00" },
   { n: "Ida", kid: true }, { n: "Michel", kid: true }, { n: "Milo", kid: true },
   { n: "Carla", kid: true }, { n: "Till", kid: true },
 ];
