@@ -30,11 +30,18 @@ h1{margin:0;font-size:26px}
 @keyframes burn{to{transform:scaleX(0)}}@keyframes spark{from{left:calc(100% - 17px)}to{left:-17px}}
 .intro{animation:fadeup 1.2s both;animation-delay:.3s}.intro2{animation:fadeup 1.2s both;animation-delay:1.2s;font-size:24px}
 @keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.scene{width:min(96vw,1000px);height:auto}
+#pair{transform:translate(400px,418px);animation:walk 7s ease-in-out .8s forwards}
+@keyframes walk{0%{transform:translate(400px,418px) scale(1);clip-path:inset(0 0 0 0)}35%{clip-path:inset(-10px 0 0 0)}100%{transform:translate(400px,262px) scale(.4);clip-path:inset(-10px 0 62% 0)}}
+.lg{transform-box:fill-box;transform-origin:50% 0;animation:step 1s ease-in-out infinite alternate}.l2{animation-direction:alternate-reverse}
+@keyframes step{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.wv{animation:wv 2s ease-in-out infinite alternate}.w2{animation-delay:.8s}@keyframes wv{to{transform:translateX(20px)}}
+.t1,.t2{font-family:Georgia,serif;fill:#ffe2a8;opacity:0;animation:fadeup 1.6s ease 4.5s forwards}.t1{font-size:38px}.t2{font-size:20px;animation-delay:5.5s}
 </style></head><body class="dark">
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612311507"></script><script src="shared.js?v=202612311507"></script>
+<script src="config.js?v=202612311510"></script><script src="shared.js?v=202612311510"></script>
 <script>
 let mode = "today", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -45,20 +52,40 @@ const name = id => (CATEGORIES.find(c => c.id === id) || DAYCATS.find(c => c.id 
 const sel = () => ["b1", "b2", "b3"].forEach((b, i) => document.getElementById(b).classList.toggle("sel", ["today", "all", "pres"][i] === mode));
 b1.onclick = () => { stopRot(); mode = "today"; sel(); render(); };
 b2.onclick = () => { stopRot(); mode = "all"; sel(); render(); };
+const SCENE = `<svg viewBox="0 0 800 450" class="scene"><defs>
+<linearGradient id="sk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="235"><stop offset="0" stop-color="#14232f"/><stop offset=".6" stop-color="#8e4a4a"/><stop offset="1" stop-color="#f0a252"/></linearGradient>
+<linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="235" x2="0" y2="450"><stop offset="0" stop-color="#e59a52"/><stop offset=".25" stop-color="#4c6075"/><stop offset="1" stop-color="#17303f"/></linearGradient></defs>
+<rect width="800" height="236" fill="url(#sk)"/><circle cx="400" cy="232" r="44" fill="#ffd27a"/><rect y="235" width="800" height="215" fill="url(#sea)"/>
+<g stroke="#ffd9a0" stroke-linecap="round" opacity=".7"><path d="M360 245h80M375 255h50M385 266h30" stroke-width="3"/></g>
+<path d="M0 415Q200 398 400 410T800 405V450H0Z" fill="#5b4c3d"/>
+<g id="pair"><g transform="translate(-36 0)"><g class="pp">
+<g class="lg l1"><rect x="-15" y="-72" width="13" height="72" rx="5" fill="#e8b894"/></g><g class="lg l2"><rect x="2" y="-72" width="13" height="72" rx="5" fill="#e8b894"/></g>
+<path d="M-20 -62Q-20 -90 0 -90Q20 -90 20 -62Q0 -55 -20 -62Z" fill="#e8b894"/>
+<path d="M-17 -86L-23 -124Q0 -132 23 -124L17 -86Z" fill="#e8b894"/>
+<rect x="-5" y="-134" width="10" height="12" fill="#e8b894"/><circle cy="-144" r="12.5" fill="#e8b894"/><path d="M-12.5 -146Q-12 -158 0 -158Q12 -158 12.5 -146Q0 -150 -12.5 -146Z" fill="#5a3a22"/>
+</g><path d="M22 -122L34 -88" stroke="#e8b894" stroke-width="8" stroke-linecap="round"/><path d="M-23 -122L-28 -84" stroke="#e8b894" stroke-width="8" stroke-linecap="round"/></g>
+<g transform="translate(36 0) scale(.95)"><g class="pp">
+<g class="lg l1"><rect x="-15" y="-72" width="13" height="72" rx="5" fill="#d9a27c"/></g><g class="lg l2"><rect x="2" y="-72" width="13" height="72" rx="5" fill="#d9a27c"/></g>
+<path d="M-20 -62Q-20 -90 0 -90Q20 -90 20 -62Q0 -55 -20 -62Z" fill="#d9a27c"/>
+<path d="M-17 -86L-23 -124Q0 -132 23 -124L17 -86Z" fill="#d9a27c"/>
+<rect x="-5" y="-134" width="10" height="12" fill="#d9a27c"/><circle cy="-144" r="12.5" fill="#d9a27c"/><path d="M-12.5 -146Q-12 -158 0 -158Q12 -158 12.5 -146Q0 -150 -12.5 -146Z" fill="#2a1d14"/>
+</g><path d="M-22 -122L-34 -88" stroke="#d9a27c" stroke-width="8" stroke-linecap="round"/><path d="M23 -122L28 -84" stroke="#d9a27c" stroke-width="8" stroke-linecap="round"/></g></g>
+<g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path class="wv" d="M250 330q20-8 40 0t40 0"/><path class="wv w2" d="M470 300q20-8 40 0t40 0"/></g>
+<text x="400" y="70" class="t1" text-anchor="middle">Danish Dynamite Detector</text><text x="400" y="104" class="t2" text-anchor="middle"></text></svg>`;
 b3.onclick = () => {
   if (mode === "pres") return;
   const ov = el("div", { id: "ov" }), go = el("button", { class: "startbtn" }, "▶ Starten"), no = el("button", { class: "nobtn" }, "Abbrechen");
   ov.append(el("div", { class: "kick" }, "Danish Dynamite Detector"), go, no); document.body.append(ov);
   no.onclick = () => ov.remove();
-  go.onclick = async () => {
+  go.onclick = async e => {
+    e.stopPropagation();
     if (DEMO && !votes.length) votes = dummy();
     document.documentElement.requestFullscreen?.().catch(() => {});
-    ov.innerHTML = ""; ov.append(el("div", { class: "fuse" }, el("i", {}), el("span", {}, "🔥")), el("div", { class: "kick intro" }, "Danish Dynamite Detector"), el("div", { class: "mut intro2" }, shownDay.slice(8) + "." + shownDay.slice(5, 7) + ". – die Auswertung des Tages"));
-    setTimeout(() => { ov.classList.add("boom"); }, 3200);
-    setTimeout(() => {
-      ov.remove(); mode = "pres"; document.body.classList.add("pres"); sel(); pi = 0;
-      rot = setInterval(() => { pi++; render(); }, 11000); render();
-    }, 4200);
+    const isToday = shownDay === dayOf(new Date(Date.now() - 6 * 36e5));
+    if (!isToday) { ov.remove(); mode = "pres"; document.body.classList.add("pres"); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 11000); render(); return; }
+    ov.innerHTML = SCENE; ov.querySelector(".t2").textContent = shownDay.slice(8) + "." + shownDay.slice(5, 7) + ". – die Auswertung des Tages";
+    let done = false; const fin = () => { if (done) return; done = true; ov.remove(); mode = "pres"; document.body.classList.add("pres"); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 11000); render(); };
+    ov.onclick = fin; setTimeout(() => ov.classList.add("boom"), 7600); setTimeout(fin, 8600);
   };
 };
 function stopRot() { revT.forEach(clearTimeout); clearInterval(rot); document.body.classList.remove("pres"); }
