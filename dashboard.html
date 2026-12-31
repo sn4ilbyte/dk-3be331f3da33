@@ -23,7 +23,7 @@ h1{margin:0;font-size:26px}
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612292053"></script><script src="shared.js?v=202612292053"></script>
+<script src="config.js?v=202612311206"></script><script src="shared.js?v=202612311206"></script>
 <script>
 let mode = "today", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -53,6 +53,7 @@ function catCard(list, c, big) {
   if (!t.length) { card.append(el("div", { class: "mut" }, "Noch keine Stimmen")); return card; }
   card.append(el("div", { class: "win" }, t[0][0] + " (" + t[0][1] + ")"));
   t.slice(1, 5).forEach(([n, k]) => card.append(el("div", { class: "bar" }, el("span", {}, n), el("i", { style: `width:${k / max * 60}%` }), k)));
+  list.filter(v => v.category === c.id && v.comment).slice(0, 10).forEach(v => card.append(el("div", { class: "q" }, el("b", {}, v.target.split("+").join(" & ") + ": "), v.comment)));
   return card;
 }
 function listCard(list, c, big) {
@@ -81,7 +82,7 @@ function ratingCard(list, daily) {
       const byDay = {}; s.forEach(v => (byDay[v.day] = byDay[v.day] || []).push(v));
       card.append(el("div", { class: "mut" }, Object.keys(byDay).sort().map(dy => dy.slice(8) + "." + dy.slice(5, 7) + ". " + avgOf(byDay[dy])).join("  ·  ")));
     }
-    raw.filter(v => v.comment).slice(0, 2).forEach(v => card.append(el("div", { class: "q" }, v.comment)));
+    raw.filter(v => v.comment).slice(0, 8).forEach(v => card.append(el("div", { class: "q" }, v.comment)));
   });
   return card;
 }
