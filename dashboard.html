@@ -41,15 +41,15 @@ h1{margin:0;font-size:26px}
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612311510"></script><script src="shared.js?v=202612311510"></script>
+<script src="config.js?v=202612311512"></script><script src="shared.js?v=202612311512"></script>
 <script>
-let mode = "today", votes = [], rot = null, pi = 0;
+let mode = "wait", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
 const addD = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 let shownDay = dayOf(new Date(Date.now() - 6 * 36e5));
 dp.onclick = () => { shownDay = addD(shownDay, -1); render(); }; dx.onclick = () => { shownDay = addD(shownDay, 1); render(); };
 const name = id => (CATEGORIES.find(c => c.id === id) || DAYCATS.find(c => c.id === id) || RATINGS.find(c => c.id === id) || { emoji: "💬", name: id });
-const sel = () => ["b1", "b2", "b3"].forEach((b, i) => document.getElementById(b).classList.toggle("sel", ["today", "all", "pres"][i] === mode));
+const sel = () => ["b1", "b2", "b3"].forEach((b, i) => document.getElementById(b).classList.toggle("sel", ["today", "all", "pres"][i] === (mode === "wait" ? "pres" : mode)));
 b1.onclick = () => { stopRot(); mode = "today"; sel(); render(); };
 b2.onclick = () => { stopRot(); mode = "all"; sel(); render(); };
 const SCENE = `<svg viewBox="0 0 800 450" class="scene"><defs>
@@ -73,7 +73,7 @@ const SCENE = `<svg viewBox="0 0 800 450" class="scene"><defs>
 <g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path class="wv" d="M250 330q20-8 40 0t40 0"/><path class="wv w2" d="M470 300q20-8 40 0t40 0"/></g>
 <text x="400" y="70" class="t1" text-anchor="middle">Danish Dynamite Detector</text><text x="400" y="104" class="t2" text-anchor="middle"></text></svg>`;
 b3.onclick = () => {
-  if (mode === "pres") return;
+  if (mode === "pres" || document.getElementById("ov")) return;
   const ov = el("div", { id: "ov" }), go = el("button", { class: "startbtn" }, "▶ Starten"), no = el("button", { class: "nobtn" }, "Abbrechen");
   ov.append(el("div", { class: "kick" }, "Danish Dynamite Detector"), go, no); document.body.append(ov);
   no.onclick = () => ov.remove();
@@ -166,6 +166,7 @@ function render() {
   dl.textContent = shownDay.slice(8) + "." + shownDay.slice(5, 7) + "."; dn.style.display = mode === "all" ? "none" : "";
   const list = mode === "today" ? votes.filter(v => v.day === shownDay) : votes;
   const main = document.getElementById("main"); let cards;
+  if (mode === "wait") { main.replaceChildren(el("div", { class: "mut", style: "grid-column:1/-1;text-align:center;padding:60px 0;font-size:20px" }, "Die Auswertung ist noch geheim. Auf „Präsentation“ tippen zum Starten – oder „Heute“/„Gesamt“ für die Ergebnisse.")); return; }
   if (mode === "pres") {
     const today = votes.filter(v => v.day === shownDay), all = [...CATEGORIES.filter(c => c.id !== "spruch").map(c => () => revealCard(today, c)), () => listCard(today, DAYCATS[0], true), () => listCard(today, DAYCATS[1], true), () => essenCard(today, true), () => ratingCard(votes, true), () => ratingCard(votes, false), () => quotesCard(votes.filter(v => v.day === shownDay))];
     cards = [all[pi % all.length]()];
@@ -183,5 +184,5 @@ function dummy() {
   return out;
 }
 async function load() { if (mode === "pres") return; try { votes = DEMO ? dummy() : await API.list(); render(); } catch (e) { console.warn(e); } }
-load(); if (DEMO && location.search.includes('pres')) setTimeout(() => { b3.click(); if (location.search.includes('go')) document.querySelector('.startbtn').click(); }, 300); if (!DEMO) setInterval(load, 10000);
+load(); setTimeout(() => b3.click(), 50); if (DEMO && location.search.includes('pres')) setTimeout(() => { b3.click(); if (location.search.includes('go')) document.querySelector('.startbtn').click(); }, 300); if (!DEMO) setInterval(load, 10000);
 </script></body></html>
