@@ -39,9 +39,9 @@ h1{margin:0;font-size:26px}
 .t1,.t2{font-family:Georgia,serif;fill:#ffe2a8;opacity:0;animation:fadeup 1.6s ease 4.5s forwards}.t1{font-size:38px}.t2{font-size:20px;animation-delay:5.5s}
 </style></head><body class="dark">
 <header><h1>🧨 Danish Dynamite Detector</h1>
-<div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
+<div><button id="b1">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612311514"></script><script src="shared.js?v=202612311514"></script>
+<script src="config.js?v=202612311516"></script><script src="shared.js?v=202612311516"></script>
 <script>
 let mode = "wait", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -184,5 +184,5 @@ function dummy() {
   return out;
 }
 async function load() { if (mode === "pres") return; try { votes = DEMO ? dummy() : await API.list(); render(); } catch (e) { console.warn(e); } }
-load(); setTimeout(() => b3.click(), 50); if (DEMO && location.search.includes('pres')) setTimeout(() => { b3.click(); if (location.search.includes('go')) document.querySelector('.startbtn').click(); }, 300); if (!DEMO) setInterval(load, 10000);
+sel(); load(); setTimeout(() => b3.click(), 50); if (DEMO && location.search.includes('pres')) setTimeout(() => { b3.click(); if (location.search.includes('go')) document.querySelector('.startbtn').click(); }, 300); if (!DEMO) setInterval(load, 10000);
 </script></body></html>
