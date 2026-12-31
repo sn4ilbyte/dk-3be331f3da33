@@ -20,7 +20,7 @@ button{padding:8px 14px;border-radius:12px}
 .card.big{grid-column:1/-1}
 h1{margin:0;font-size:26px}
 #ov{position:fixed;inset:0;z-index:50;background:#1c2f3d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity 1s}
-#ov.boom{opacity:0;background:#fff}
+#ov.boom{background:#fff;transition:background .5s}#ov.boom .scene{opacity:0;transition:opacity .4s}
 .kick{font-family:var(--serif);font-size:clamp(28px,5vw,56px);color:var(--hi);text-align:center;padding:0 20px}
 .startbtn{font-size:30px;padding:22px 60px;border-radius:999px;background:var(--red);color:#fff;border:0;font-weight:700;box-shadow:0 0 40px rgba(200,16,46,.5)}
 .nobtn{background:none;border:0;color:var(--mut);box-shadow:none}
@@ -41,7 +41,7 @@ h1{margin:0;font-size:26px}
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612311512"></script><script src="shared.js?v=202612311512"></script>
+<script src="config.js?v=202612311514"></script><script src="shared.js?v=202612311514"></script>
 <script>
 let mode = "wait", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -84,8 +84,8 @@ b3.onclick = () => {
     const isToday = shownDay === dayOf(new Date(Date.now() - 6 * 36e5));
     if (!isToday) { ov.remove(); mode = "pres"; document.body.classList.add("pres"); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 11000); render(); return; }
     ov.innerHTML = SCENE; ov.querySelector(".t2").textContent = shownDay.slice(8) + "." + shownDay.slice(5, 7) + ". – die Auswertung des Tages";
-    let done = false; const fin = () => { if (done) return; done = true; ov.remove(); mode = "pres"; document.body.classList.add("pres"); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 11000); render(); };
-    ov.onclick = fin; setTimeout(() => ov.classList.add("boom"), 7600); setTimeout(fin, 8600);
+    let done = false; const fin = () => { if (done) return; done = true; mode = "pres"; document.body.classList.add("pres"); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 11000); render(); ov.remove(); };
+    ov.onclick = fin; setTimeout(() => ov.classList.add("boom"), 7600); setTimeout(fin, 8300);
   };
 };
 function stopRot() { revT.forEach(clearTimeout); clearInterval(rot); document.body.classList.remove("pres"); }
