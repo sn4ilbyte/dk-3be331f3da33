@@ -19,11 +19,22 @@ button{padding:8px 14px;border-radius:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
 .card.big{grid-column:1/-1}
 h1{margin:0;font-size:26px}
+#ov{position:fixed;inset:0;z-index:50;background:#1c2f3d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity 1s}
+#ov.boom{opacity:0;background:#fff}
+.kick{font-family:var(--serif);font-size:clamp(28px,5vw,56px);color:var(--hi);text-align:center;padding:0 20px}
+.startbtn{font-size:30px;padding:22px 60px;border-radius:999px;background:var(--red);color:#fff;border:0;font-weight:700;box-shadow:0 0 40px rgba(200,16,46,.5)}
+.nobtn{background:none;border:0;color:var(--mut);box-shadow:none}
+.fuse{position:relative;width:min(70vw,600px);height:6px;background:#3b5b75;border-radius:3px}
+.fuse i{position:absolute;left:0;top:0;height:6px;width:100%;background:var(--hi);border-radius:3px;animation:burn 3s linear forwards;transform-origin:left}
+.fuse span{position:absolute;top:-16px;font-size:34px;animation:spark 3s linear forwards}
+@keyframes burn{to{transform:scaleX(0)}}@keyframes spark{from{left:calc(100% - 17px)}to{left:-17px}}
+.intro{animation:fadeup 1.2s both;animation-delay:.3s}.intro2{animation:fadeup 1.2s both;animation-delay:1.2s;font-size:24px}
+@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 </style></head><body class="dark">
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1" class="sel">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612311206"></script><script src="shared.js?v=202612311206"></script>
+<script src="config.js?v=202612311507"></script><script src="shared.js?v=202612311507"></script>
 <script>
 let mode = "today", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -34,7 +45,22 @@ const name = id => (CATEGORIES.find(c => c.id === id) || DAYCATS.find(c => c.id 
 const sel = () => ["b1", "b2", "b3"].forEach((b, i) => document.getElementById(b).classList.toggle("sel", ["today", "all", "pres"][i] === mode));
 b1.onclick = () => { stopRot(); mode = "today"; sel(); render(); };
 b2.onclick = () => { stopRot(); mode = "all"; sel(); render(); };
-b3.onclick = async () => { if (DEMO && !votes.length) votes = dummy(); mode = "pres"; document.body.classList.add("pres"); document.documentElement.requestFullscreen?.().catch(() => {}); sel(); pi = 0; rot = setInterval(() => { pi++; render(); }, 11000); render(); };
+b3.onclick = () => {
+  if (mode === "pres") return;
+  const ov = el("div", { id: "ov" }), go = el("button", { class: "startbtn" }, "▶ Starten"), no = el("button", { class: "nobtn" }, "Abbrechen");
+  ov.append(el("div", { class: "kick" }, "Danish Dynamite Detector"), go, no); document.body.append(ov);
+  no.onclick = () => ov.remove();
+  go.onclick = async () => {
+    if (DEMO && !votes.length) votes = dummy();
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    ov.innerHTML = ""; ov.append(el("div", { class: "fuse" }, el("i", {}), el("span", {}, "🔥")), el("div", { class: "kick intro" }, "Danish Dynamite Detector"), el("div", { class: "mut intro2" }, shownDay.slice(8) + "." + shownDay.slice(5, 7) + ". – die Auswertung des Tages"));
+    setTimeout(() => { ov.classList.add("boom"); }, 3200);
+    setTimeout(() => {
+      ov.remove(); mode = "pres"; document.body.classList.add("pres"); sel(); pi = 0;
+      rot = setInterval(() => { pi++; render(); }, 11000); render();
+    }, 4200);
+  };
+};
 function stopRot() { revT.forEach(clearTimeout); clearInterval(rot); document.body.classList.remove("pres"); }
 b4.onclick = () => {
   const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
@@ -130,5 +156,5 @@ function dummy() {
   return out;
 }
 async function load() { if (mode === "pres") return; try { votes = DEMO ? dummy() : await API.list(); render(); } catch (e) { console.warn(e); } }
-load(); if (DEMO && location.search.includes('pres')) setTimeout(() => b3.click(), 300); if (!DEMO) setInterval(load, 10000);
+load(); if (DEMO && location.search.includes('pres')) setTimeout(() => { b3.click(); if (location.search.includes('go')) document.querySelector('.startbtn').click(); }, 300); if (!DEMO) setInterval(load, 10000);
 </script></body></html>
