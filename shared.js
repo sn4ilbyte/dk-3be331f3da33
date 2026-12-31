@@ -43,7 +43,9 @@ const INFO = {
 // Tagesgrenze 21 Uhr: alles ab 21:00 zählt zum nächsten Kalendertag
 const CUTOFF_H = 21;
 const dayOf = (d = new Date()) => {
-  d = new Date(d.getTime() + (24 - CUTOFF_H) * 36e5);
+  // Sonderfall: am 31.12.2026 läuft die Abstimmung bis 21:30
+  const pad = n => String(n).padStart(2, "0"), cut = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` === "2026-12-31" ? CUTOFF_H + 0.5 : CUTOFF_H;
+  d = new Date(d.getTime() + (24 - cut) * 36e5);
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
