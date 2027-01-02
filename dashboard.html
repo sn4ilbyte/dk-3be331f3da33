@@ -46,7 +46,7 @@ h1{margin:0;font-size:26px}
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202701021024"></script><script src="shared.js?v=202701021024"></script>
+<script src="config.js?v=202701021026"></script><script src="shared.js?v=202701021026"></script>
 <script>
 let mode = "wait", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -132,13 +132,14 @@ function essenCard(list, big) {
   if (!items.length) card.append(el("div", { class: "mut" }, "Noch keine Bewertung."));
   return card;
 }
+const latest = (arr, keyFn) => { const m = new Map(); arr.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(v => m.set(keyFn(v), v)); return [...m.values()]; };
 const avgOf = a => a.length ? (a.reduce((x, y) => x + y.score, 0) / a.length).toFixed(1) : "–";
 function ratingCard(list, daily) {
   const card = el("div", { class: "card" + (daily ? "" : " big") }, el("h3", {}, daily ? "📅 Tagesbewertung (Ø)" : "🏠 Gesamtbewertung Urlaub (Ø)")), dev = v => v.device || v.id;
   RATINGS.filter(r => !!r.daily === daily).forEach(r => {
     const raw = (r.daily ? list : votes).filter(v => v.category === r.id && v.score);
-    const s = raw;
-    card.append(el("div", { class: "bar" }, el("span", {}, r.emoji + " " + r.name), avgOf(s) + " (" + s.length + (s.length === 1 ? " Stimme" : " Stimmen") + ")"));
+    const s = latest(raw, r.daily ? v => dev(v) + "|" + v.day : dev);
+    card.append(el("div", { class: "bar" }, el("span", {}, r.emoji + " " + r.name), avgOf(s) + " (" + s.length + (r.daily ? "" : " Personen") + ")"));
     if (r.daily && mode !== "today") {
       const byDay = {}; s.forEach(v => (byDay[v.day] = byDay[v.day] || []).push(v));
       card.append(el("div", { class: "mut" }, Object.keys(byDay).sort().map(dy => dy.slice(8) + "." + dy.slice(5, 7) + ". " + avgOf(byDay[dy])).join("  ·  ")));
