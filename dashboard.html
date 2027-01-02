@@ -31,17 +31,22 @@ h1{margin:0;font-size:26px}
 .intro{animation:fadeup 1.2s both;animation-delay:.3s}.intro2{animation:fadeup 1.2s both;animation-delay:1.2s;font-size:24px}
 @keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 .scene{width:min(96vw,1000px);height:auto}
-#pair{transform:translate(400px,418px);animation:walk 7s ease-in-out .8s forwards}
-@keyframes walk{0%{transform:translate(400px,418px) scale(1);clip-path:inset(0 0 0 0)}35%{clip-path:inset(-10px 0 0 0)}100%{transform:translate(400px,262px) scale(.4);clip-path:inset(-10px 0 62% 0)}}
+#baby{transform:translate(-130px,408px) scale(1.5);animation:run 6s linear 1s forwards}
+@keyframes run{from{transform:translate(-130px,408px) scale(1.5)}to{transform:translate(940px,408px) scale(1.5)}}
+.bob{animation:bob .3s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-9px)}}
+.bl{animation-duration:.3s!important}
+.fl{fill:#fff;opacity:.85;animation:fall2 linear infinite}@keyframes fall2{from{transform:translateY(-10px)}to{transform:translateY(470px)}}
+.sm{opacity:0;animation:smoke 3s ease-out infinite}@keyframes smoke{0%{opacity:.7;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(28px,-80px) scale(1.7)}}
+.fp{fill:#b9c9d8;opacity:0;animation:fpin .4s forwards}@keyframes fpin{to{opacity:.6}}
+.lamp{animation:glow 2.5s ease-in-out infinite alternate}@keyframes glow{from{opacity:.85}to{opacity:1}}
 .lg{transform-box:fill-box;transform-origin:50% 0;animation:step 1s ease-in-out infinite alternate}.l2{animation-direction:alternate-reverse}
 @keyframes step{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-.wv{animation:wv 2s ease-in-out infinite alternate}.w2{animation-delay:.8s}@keyframes wv{to{transform:translateX(20px)}}
 .t1,.t2{font-family:Georgia,serif;fill:#ffe2a8;opacity:0;animation:fadeup 1.6s ease 4.5s forwards}.t1{font-size:38px}.t2{font-size:20px;animation-delay:5.5s}
 </style></head><body class="dark">
 <header><h1>🧨 Danish Dynamite Detector</h1>
 <div><button id="b1">Heute</button> <button id="b2">Gesamt</button> <button id="b3">Präsentation</button> <button id="b4">CSV</button> <span id="dn"><button id="dp">◀</button> <b id="dl"></b> <button id="dx">▶</button></span></div></header>
 <div id="main" class="grid"></div>
-<script src="config.js?v=202612311516"></script><script src="shared.js?v=202612312108"></script>
+<script src="config.js?v=202701021024"></script><script src="shared.js?v=202701021024"></script>
 <script>
 let mode = "wait", votes = [], rot = null, pi = 0;
 // Standardtag: der Tag, der um 21 Uhr zu Ende ging (bis 3 Uhr nachts), danach der laufende Tag
@@ -52,26 +57,30 @@ const name = id => (CATEGORIES.find(c => c.id === id) || DAYCATS.find(c => c.id 
 const sel = () => ["b1", "b2", "b3"].forEach((b, i) => document.getElementById(b).classList.toggle("sel", ["today", "all", "pres"][i] === (mode === "wait" ? "pres" : mode)));
 b1.onclick = () => { stopRot(); mode = "today"; sel(); render(); };
 b2.onclick = () => { stopRot(); mode = "all"; sel(); render(); };
-const SCENE = `<svg viewBox="0 0 800 450" class="scene"><defs>
-<linearGradient id="sk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="235"><stop offset="0" stop-color="#14232f"/><stop offset=".6" stop-color="#8e4a4a"/><stop offset="1" stop-color="#f0a252"/></linearGradient>
-<linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="235" x2="0" y2="450"><stop offset="0" stop-color="#e59a52"/><stop offset=".25" stop-color="#4c6075"/><stop offset="1" stop-color="#17303f"/></linearGradient></defs>
-<rect width="800" height="236" fill="url(#sk)"/><circle cx="400" cy="232" r="44" fill="#ffd27a"/><rect y="235" width="800" height="215" fill="url(#sea)"/>
-<g stroke="#ffd9a0" stroke-linecap="round" opacity=".7"><path d="M360 245h80M375 255h50M385 266h30" stroke-width="3"/></g>
-<path d="M0 415Q200 398 400 410T800 405V450H0Z" fill="#5b4c3d"/>
-<g id="pair"><g transform="translate(-36 0)"><g class="pp">
-<g class="lg l1"><rect x="-15" y="-72" width="13" height="72" rx="5" fill="#e8b894"/></g><g class="lg l2"><rect x="2" y="-72" width="13" height="72" rx="5" fill="#e8b894"/></g>
-<path d="M-20 -62Q-20 -90 0 -90Q20 -90 20 -62Q0 -55 -20 -62Z" fill="#e8b894"/>
-<path d="M-17 -86L-23 -124Q0 -132 23 -124L17 -86Z" fill="#e8b894"/>
-<rect x="-5" y="-134" width="10" height="12" fill="#e8b894"/><circle cy="-144" r="12.5" fill="#e8b894"/><path d="M-12.5 -146Q-12 -158 0 -158Q12 -158 12.5 -146Q0 -150 -12.5 -146Z" fill="#5a3a22"/>
-</g><path d="M22 -122L34 -88" stroke="#e8b894" stroke-width="8" stroke-linecap="round"/><path d="M-23 -122L-28 -84" stroke="#e8b894" stroke-width="8" stroke-linecap="round"/></g>
-<g transform="translate(36 0) scale(.95)"><g class="pp">
-<g class="lg l1"><rect x="-15" y="-72" width="13" height="72" rx="5" fill="#d9a27c"/></g><g class="lg l2"><rect x="2" y="-72" width="13" height="72" rx="5" fill="#d9a27c"/></g>
-<path d="M-20 -62Q-20 -90 0 -90Q20 -90 20 -62Q0 -55 -20 -62Z" fill="#d9a27c"/>
-<path d="M-17 -86L-23 -124Q0 -132 23 -124L17 -86Z" fill="#d9a27c"/>
-<rect x="-5" y="-134" width="10" height="12" fill="#d9a27c"/><circle cy="-144" r="12.5" fill="#d9a27c"/><path d="M-12.5 -146Q-12 -158 0 -158Q12 -158 12.5 -146Q0 -150 -12.5 -146Z" fill="#2a1d14"/>
-</g><path d="M-22 -122L-34 -88" stroke="#d9a27c" stroke-width="8" stroke-linecap="round"/><path d="M23 -122L28 -84" stroke="#d9a27c" stroke-width="8" stroke-linecap="round"/></g></g>
-<g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path class="wv" d="M250 330q20-8 40 0t40 0"/><path class="wv w2" d="M470 300q20-8 40 0t40 0"/></g>
-<text x="400" y="70" class="t1" text-anchor="middle">Danish Dynamite Detector</text><text x="400" y="104" class="t2" text-anchor="middle"></text></svg>`;
+const SCENE = `<svg viewBox="0 0 800 450" class="scene"><defs><linearGradient id="sk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="330"><stop offset="0" stop-color="#101d2b"/><stop offset=".7" stop-color="#3b4f6b"/><stop offset="1" stop-color="#b98f8f"/></linearGradient></defs><rect width="800" height="450" fill="url(#sk)"/><circle cx="640" cy="90" r="26" fill="#f6efd8" opacity=".9"/><path d="M0 330Q120 290 260 326T520 320T800 318V450H0Z" fill="#dfe8f2"/><path d="M0 372Q200 350 400 366T800 362V450H0Z" fill="#fff"/><g transform="translate(70 372)"><rect x="-4" y="-6" width="8" height="14" fill="#3a2a22"/><path d="M0 -120L46 -42H26L60 0H-60L-26 -42H-46Z" fill="#1f4a3a"/><path d="M0 -120L24 -74Q0 -66 -24 -74Z" fill="#fff"/><path d="M-41 -24Q0 -12 41 -24L48 -14Q0 -2 -48 -14Z" fill="#fff" opacity=".9"/></g><g transform="translate(150 368)"><rect x="-4" y="-6" width="8" height="14" fill="#3a2a22"/><path d="M0 -84L32 -29H18L42 0H-42L-18 -29H-32Z" fill="#1f4a3a"/><path d="M0 -84L17 -52Q0 -46 -17 -52Z" fill="#fff"/><path d="M-29 -17Q0 -8 29 -17L34 -10Q0 -2 -34 -10Z" fill="#fff" opacity=".9"/></g><g transform="translate(720 372)"><rect x="-4" y="-6" width="8" height="14" fill="#3a2a22"/><path d="M0 -130L49 -46H29L65 0H-65L-29 -46H-49Z" fill="#1f4a3a"/><path d="M0 -130L26 -81Q0 -72 -26 -81Z" fill="#fff"/><path d="M-44 -26Q0 -13 44 -26L52 -16Q0 -3 -52 -16Z" fill="#fff" opacity=".9"/></g><g transform="translate(655 366)"><rect x="-4" y="-6" width="8" height="14" fill="#3a2a22"/><path d="M0 -86L33 -30H19L43 0H-43L-19 -30H-33Z" fill="#1f4a3a"/><path d="M0 -86L17 -53Q0 -47 -17 -53Z" fill="#fff"/><path d="M-29 -17Q0 -9 29 -17L34 -10Q0 -2 -34 -10Z" fill="#fff" opacity=".9"/></g><g transform="translate(22 376)"><rect x="-4" y="-6" width="8" height="14" fill="#3a2a22"/><path d="M0 -70L27 -24H15L35 0H-35L-15 -24H-27Z" fill="#1f4a3a"/><path d="M0 -70L14 -43Q0 -38 -14 -43Z" fill="#fff"/><path d="M-24 -14Q0 -7 24 -14L28 -8Q0 -1 -28 -8Z" fill="#fff" opacity=".9"/></g><g id="hut">
+<ellipse cx="400" cy="372" rx="210" ry="22" fill="#ffd27a" opacity=".16"/>
+<rect x="280" y="262" width="240" height="110" fill="#9c3b2e"/>
+<g stroke="#7d2e24" stroke-width="2" opacity=".6"><path d="M280 290H520M280 318H520M280 346H520"/></g>
+<rect x="276" y="262" width="8" height="110" fill="#f4efe6"/><rect x="516" y="262" width="8" height="110" fill="#f4efe6"/>
+<rect x="468" y="190" width="26" height="60" fill="#7a3a30"/><path d="M464 192Q481 178 498 192Z" fill="#fff"/>
+<path d="M258 266L400 176L542 266Z" fill="#3a2a2e"/>
+<path d="M252 270L400 170L548 270L548 282Q400 194 252 282Z" fill="#fff"/>
+<path d="M252 270Q270 292 290 276Q310 296 330 278Q350 290 352 270Z" fill="#fff" opacity=".0"/>
+<g class="lamp"><rect x="302" y="296" width="54" height="44" rx="3" fill="#ffc85a"/><rect x="444" y="296" width="54" height="44" rx="3" fill="#ffc85a"/></g>
+<g stroke="#f4efe6" stroke-width="4" fill="none"><rect x="302" y="296" width="54" height="44"/><rect x="444" y="296" width="54" height="44"/><path d="M329 296V340M302 318H356M471 296V340M444 318H498"/></g>
+<path d="M298 342H360L356 348H302Z" fill="#fff"/><path d="M440 342H502L498 348H444Z" fill="#fff"/>
+<rect x="378" y="310" width="44" height="62" rx="3" fill="#5a3a22"/><circle cx="414" cy="343" r="2.6" fill="#ffc85a"/>
+<path d="M252 372Q330 352 400 366T548 372V384H252Z" fill="#fff"/>
+<circle class="sm" cx="481" cy="176" r="10" fill="#e8eef3"/><circle class="sm" cx="481" cy="176" r="10" fill="#e8eef3" style="animation-delay:1s"/><circle class="sm" cx="481" cy="176" r="10" fill="#e8eef3" style="animation-delay:2s"/>
+</g><path d="M0 392Q200 378 400 388T800 384V450H0Z" fill="#f4f8fc"/><ellipse class="fp" cx="20" cy="402" rx="5" ry="2.5" style="animation-delay:1.67s"/><ellipse class="fp" cx="68" cy="408" rx="5" ry="2.5" style="animation-delay:1.96s"/><ellipse class="fp" cx="116" cy="402" rx="5" ry="2.5" style="animation-delay:2.25s"/><ellipse class="fp" cx="164" cy="408" rx="5" ry="2.5" style="animation-delay:2.54s"/><ellipse class="fp" cx="212" cy="402" rx="5" ry="2.5" style="animation-delay:2.83s"/><ellipse class="fp" cx="260" cy="408" rx="5" ry="2.5" style="animation-delay:3.12s"/><ellipse class="fp" cx="308" cy="402" rx="5" ry="2.5" style="animation-delay:3.41s"/><ellipse class="fp" cx="356" cy="408" rx="5" ry="2.5" style="animation-delay:3.7s"/><ellipse class="fp" cx="404" cy="402" rx="5" ry="2.5" style="animation-delay:3.99s"/><ellipse class="fp" cx="452" cy="408" rx="5" ry="2.5" style="animation-delay:4.28s"/><ellipse class="fp" cx="500" cy="402" rx="5" ry="2.5" style="animation-delay:4.58s"/><ellipse class="fp" cx="548" cy="408" rx="5" ry="2.5" style="animation-delay:4.87s"/><ellipse class="fp" cx="596" cy="402" rx="5" ry="2.5" style="animation-delay:5.16s"/><ellipse class="fp" cx="644" cy="408" rx="5" ry="2.5" style="animation-delay:5.45s"/><ellipse class="fp" cx="692" cy="402" rx="5" ry="2.5" style="animation-delay:5.74s"/><ellipse class="fp" cx="740" cy="408" rx="5" ry="2.5" style="animation-delay:6.03s"/><g id="baby"><g class="bob">
+<rect class="lg bl l1" x="-8" y="-16" width="8" height="16" rx="3.5" fill="#f2c3a0"/><rect class="lg bl l2" x="1" y="-16" width="8" height="16" rx="3.5" fill="#f2c3a0"/>
+<ellipse cx="0" cy="-31" rx="12" ry="14" fill="#f2c3a0"/>
+<path d="M-4 -44L-11 -54" stroke="#f2c3a0" stroke-width="5" stroke-linecap="round"/><path d="M5 -42L15 -52" stroke="#f2c3a0" stroke-width="5" stroke-linecap="round"/>
+<path d="M-15 -26Q0 -14 15 -26L14 -14Q0 -4 -14 -14Z" fill="#fff" stroke="#cdd9e3" stroke-width="1.2"/><circle cx="12" cy="-22" r="2.2" fill="#ffc85a"/>
+<circle cx="-3" cy="-54" r="3.2" fill="#f2c3a0"/><circle cx="3" cy="-55" r="15" fill="#f2c3a0"/>
+<path d="M0 -69Q5 -80 13 -70" stroke="#8a5a32" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="10" cy="-57" r="2" fill="#2a1d14"/><path d="M8 -50Q13 -46 17 -51" stroke="#8a3a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="13" cy="-52" r="2.6" fill="#f2a0a0" opacity=".6"/>
+</g></g><g><circle class="fl" cx="259.1" cy="0" r="1.5" style="animation-duration:8.3s;animation-delay:-0.7s"/><circle class="fl" cx="428.7" cy="0" r="1.9" style="animation-duration:5.3s;animation-delay:-5.1s"/><circle class="fl" cx="30.0" cy="0" r="2.1" style="animation-duration:5.3s;animation-delay:-0.9s"/><circle class="fl" cx="339.6" cy="0" r="2.9" style="animation-duration:5.6s;animation-delay:-2.2s"/><circle class="fl" cx="501.9" cy="0" r="3.1" style="animation-duration:7.9s;animation-delay:-4.0s"/><circle class="fl" cx="781.0" cy="0" r="1.3" style="animation-duration:9.3s;animation-delay:-2.9s"/><circle class="fl" cx="115.4" cy="0" r="1.4" style="animation-duration:6.5s;animation-delay:-8.2s"/><circle class="fl" cx="144.6" cy="0" r="2.4" style="animation-duration:8.2s;animation-delay:-3.7s"/><circle class="fl" cx="438.2" cy="0" r="1.3" style="animation-duration:5.3s;animation-delay:-2.1s"/><circle class="fl" cx="544.3" cy="0" r="2.1" style="animation-duration:6.6s;animation-delay:-5.9s"/><circle class="fl" cx="362.5" cy="0" r="1.8" style="animation-duration:9.0s;animation-delay:-7.0s"/><circle class="fl" cx="195.3" cy="0" r="2.3" style="animation-duration:7.6s;animation-delay:-8.8s"/><circle class="fl" cx="583.6" cy="0" r="1.8" style="animation-duration:9.9s;animation-delay:-1.2s"/><circle class="fl" cx="334.5" cy="0" r="2.7" style="animation-duration:5.8s;animation-delay:-4.9s"/><circle class="fl" cx="31.4" cy="0" r="2.5" style="animation-duration:8.8s;animation-delay:-5.7s"/><circle class="fl" cx="700.4" cy="0" r="1.8" style="animation-duration:8.5s;animation-delay:-5.9s"/><circle class="fl" cx="463.9" cy="0" r="2.1" style="animation-duration:9.2s;animation-delay:-9.4s"/><circle class="fl" cx="379.3" cy="0" r="2.5" style="animation-duration:5.3s;animation-delay:-7.0s"/><circle class="fl" cx="517.7" cy="0" r="3.2" style="animation-duration:9.1s;animation-delay:-2.8s"/><circle class="fl" cx="308.6" cy="0" r="2.5" style="animation-duration:5.1s;animation-delay:-4.6s"/><circle class="fl" cx="134.4" cy="0" r="1.4" style="animation-duration:5.3s;animation-delay:-7.7s"/><circle class="fl" cx="103.5" cy="0" r="1.7" style="animation-duration:7.0s;animation-delay:-8.7s"/><circle class="fl" cx="64.5" cy="0" r="2.1" style="animation-duration:7.7s;animation-delay:-8.8s"/><circle class="fl" cx="655.4" cy="0" r="2.9" style="animation-duration:6.4s;animation-delay:-4.2s"/><circle class="fl" cx="287.0" cy="0" r="3.0" style="animation-duration:9.8s;animation-delay:-1.5s"/><circle class="fl" cx="141.0" cy="0" r="1.7" style="animation-duration:6.2s;animation-delay:-4.8s"/><circle class="fl" cx="471.3" cy="0" r="1.7" style="animation-duration:5.0s;animation-delay:-4.2s"/><circle class="fl" cx="295.4" cy="0" r="2.3" style="animation-duration:9.8s;animation-delay:-6.9s"/><circle class="fl" cx="412.4" cy="0" r="2.4" style="animation-duration:8.4s;animation-delay:-0.5s"/><circle class="fl" cx="719.6" cy="0" r="2.8" style="animation-duration:9.4s;animation-delay:-8.0s"/><circle class="fl" cx="313.9" cy="0" r="2.0" style="animation-duration:5.5s;animation-delay:-6.3s"/><circle class="fl" cx="49.8" cy="0" r="1.3" style="animation-duration:6.0s;animation-delay:-1.6s"/><circle class="fl" cx="272.0" cy="0" r="1.3" style="animation-duration:5.0s;animation-delay:-1.5s"/><circle class="fl" cx="81.2" cy="0" r="1.9" style="animation-duration:5.1s;animation-delay:-8.7s"/><circle class="fl" cx="491.3" cy="0" r="1.5" style="animation-duration:6.3s;animation-delay:-3.5s"/><circle class="fl" cx="291.3" cy="0" r="1.4" style="animation-duration:9.2s;animation-delay:-9.9s"/><circle class="fl" cx="372.8" cy="0" r="2.2" style="animation-duration:5.4s;animation-delay:-1.0s"/><circle class="fl" cx="274.1" cy="0" r="1.7" style="animation-duration:9.1s;animation-delay:-1.6s"/><circle class="fl" cx="18.5" cy="0" r="3.1" style="animation-duration:7.6s;animation-delay:-1.5s"/><circle class="fl" cx="434.5" cy="0" r="1.3" style="animation-duration:7.6s;animation-delay:-9.8s"/><circle class="fl" cx="690.7" cy="0" r="2.6" style="animation-duration:6.3s;animation-delay:-3.7s"/><circle class="fl" cx="133.6" cy="0" r="2.7" style="animation-duration:7.7s;animation-delay:-7.8s"/><circle class="fl" cx="263.7" cy="0" r="1.6" style="animation-duration:9.1s;animation-delay:-9.8s"/><circle class="fl" cx="682.1" cy="0" r="2.8" style="animation-duration:9.1s;animation-delay:-7.4s"/><circle class="fl" cx="181.4" cy="0" r="2.2" style="animation-duration:6.8s;animation-delay:-0.3s"/></g><text x="400" y="62" class="t1" text-anchor="middle">Danish Dynamite Detector</text><text x="400" y="96" class="t2" text-anchor="middle"></text></svg>`;
 b3.onclick = () => {
   if (mode === "pres" || document.getElementById("ov")) return;
   const ov = el("div", { id: "ov" }), go = el("button", { class: "startbtn" }, "▶ Starten"), no = el("button", { class: "nobtn" }, "Abbrechen");
@@ -106,42 +115,41 @@ function catCard(list, c, big) {
   if (!t.length) { card.append(el("div", { class: "mut" }, "Noch keine Stimmen")); return card; }
   card.append(el("div", { class: "win" }, t[0][0] + " (" + t[0][1] + ")"));
   t.slice(1, 5).forEach(([n, k]) => card.append(el("div", { class: "bar" }, el("span", {}, n), el("i", { style: `width:${k / max * 60}%` }), k)));
-  list.filter(v => v.category === c.id && v.comment).slice(0, 10).forEach(v => card.append(el("div", { class: "q" }, el("b", {}, v.target.split("+").join(" & ") + ": "), v.comment)));
+  list.filter(v => v.category === c.id && v.comment).forEach(v => card.append(el("div", { class: "q" }, el("b", {}, v.target.split("+").join(" & ") + ": "), v.comment)));
   return card;
 }
 function listCard(list, c, big) {
   const items = list.filter(v => v.category === c.id && v.comment);
   const card = el("div", { class: "card" + (big ? " big" : "") }, el("h3", {}, c.emoji + " " + c.name));
-  items.slice(0, big ? 8 : 5).forEach(v => card.append(el("div", { class: "q" }, v.comment)));
+  items.forEach(v => card.append(el("div", { class: "q" }, v.comment)));
   if (!items.length) card.append(el("div", { class: "mut" }, "Noch keine Sprüche."));
   return card;
 }
 function essenCard(list, big) {
   const c = DAYCATS.find(x => x.id === "essen"), items = list.filter(v => v.category === "essen"), sc = items.filter(v => v.score).map(v => v.score);
   const card = el("div", { class: "card" + (big ? " big" : "") }, el("h3", {}, c.emoji + " " + c.name + (sc.length ? "  Ø " + (sc.reduce((a, b) => a + b) / sc.length).toFixed(1) + " (" + sc.length + ")" : "")));
-  items.filter(v => v.comment).slice(0, big ? 8 : 4).forEach(v => card.append(el("div", { class: "q" }, (v.score ? "★".repeat(v.score) + " " : "") + v.comment)));
+  items.filter(v => v.comment).forEach(v => card.append(el("div", { class: "q" }, (v.score ? "★".repeat(v.score) + " " : "") + v.comment)));
   if (!items.length) card.append(el("div", { class: "mut" }, "Noch keine Bewertung."));
   return card;
 }
-const latest = (arr, keyFn) => { const m = new Map(); arr.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(v => m.set(keyFn(v), v)); return [...m.values()]; };
 const avgOf = a => a.length ? (a.reduce((x, y) => x + y.score, 0) / a.length).toFixed(1) : "–";
 function ratingCard(list, daily) {
   const card = el("div", { class: "card" + (daily ? "" : " big") }, el("h3", {}, daily ? "📅 Tagesbewertung (Ø)" : "🏠 Gesamtbewertung Urlaub (Ø)")), dev = v => v.device || v.id;
   RATINGS.filter(r => !!r.daily === daily).forEach(r => {
     const raw = (r.daily ? list : votes).filter(v => v.category === r.id && v.score);
-    const s = latest(raw, r.daily ? v => dev(v) + "|" + v.day : dev);
-    card.append(el("div", { class: "bar" }, el("span", {}, r.emoji + " " + r.name), avgOf(s) + " (" + s.length + (r.daily ? "" : " Personen") + ")"));
+    const s = raw;
+    card.append(el("div", { class: "bar" }, el("span", {}, r.emoji + " " + r.name), avgOf(s) + " (" + s.length + (s.length === 1 ? " Stimme" : " Stimmen") + ")"));
     if (r.daily && mode !== "today") {
       const byDay = {}; s.forEach(v => (byDay[v.day] = byDay[v.day] || []).push(v));
       card.append(el("div", { class: "mut" }, Object.keys(byDay).sort().map(dy => dy.slice(8) + "." + dy.slice(5, 7) + ". " + avgOf(byDay[dy])).join("  ·  ")));
     }
-    raw.filter(v => v.comment).slice(0, 8).forEach(v => card.append(el("div", { class: "q" }, v.comment)));
+    raw.filter(v => v.comment).forEach(v => card.append(el("div", { class: "q" }, v.comment)));
   });
   return card;
 }
 function quotesCard(list) {
   const card = el("div", { class: "card big" }, el("h3", {}, "🗯️ Sprüche des Tages"));
-  list.filter(v => v.category === "spruch" && v.comment).slice(0, 20).forEach(v => card.append(el("div", { class: "q" },
+  list.filter(v => v.category === "spruch" && v.comment).forEach(v => card.append(el("div", { class: "q" },
     el("b", {}, (v.target || "").split("+").join(" & ") + ": "), "„" + v.comment + "“")));
   if (card.children.length === 1) card.append(el("div", { class: "mut" }, "Noch keine Sprüche."));
   return card;

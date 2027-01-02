@@ -30,14 +30,14 @@ const DAYCATS = [
 ];
 
 const RATINGS = [
-  { id: "r_haus", emoji: "🏠", name: "Haus", hint: "Gesamtnote für den ganzen Urlaub – jederzeit neu bewertbar, es zählt deine letzte." },
-  { id: "r_wetter", emoji: "🌦️", name: "Wetter", daily: true, hint: "Für heute – pro Tag zählt deine letzte Bewertung." },
-  { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag", daily: true, hint: "Für heute – pro Tag zählt deine letzte Bewertung." },
+  { id: "r_haus", emoji: "🏠", name: "Haus", hint: "Gesamtnote für den ganzen Urlaub – beliebig oft bewertbar, jede Bewertung zählt." },
+  { id: "r_wetter", emoji: "🌦️", name: "Wetter", daily: true, hint: "Für heute – beliebig oft, jede Bewertung zählt." },
+  { id: "r_ausflug", emoji: "🚗", name: "Ausflug / Tag", daily: true, hint: "Für heute – beliebig oft, jede Bewertung zählt." },
 ];
 const INFO = {
   1: "Wer war heute Paddel, Held …? (Ein Tag endet um 21 Uhr, danach zählt alles zum nächsten Tag.) So oft du willst – jede Stimme zählt für den heutigen Tag und fließt in die Gesamtwertung ein (max. 30 Stimmen pro Tag und Gerät).",
-  2: "Highlight/Lowlight gern mehrmals, Essen bei jeder Mahlzeit einmal (es kochen ja verschiedene Gruppen). Wetter & Ausflug: pro Tag zählt deine letzte Bewertung.",
-  3: "🏠 Das hier gilt NICHT für heute, sondern für den ganzen Urlaub. Jederzeit änderbar – es zählt deine letzte Bewertung.",
+  2: "Highlight/Lowlight gern mehrmals, Essen bei jeder Mahlzeit einmal (es kochen ja verschiedene Gruppen). Wetter & Ausflug: beliebig oft, jede Bewertung zählt.",
+  3: "🏠 Das hier gilt NICHT für heute, sondern für den ganzen Urlaub. Beliebig oft bewertbar – jede Bewertung zählt.",
 };
 
 // Tagesgrenze 21 Uhr: alles ab 21:00 zählt zum nächsten Kalendertag

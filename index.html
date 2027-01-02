@@ -26,7 +26,7 @@ textarea{width:100%;font-size:16px;border-radius:14px;padding:10px;min-height:80
 <div id="info" class="s"></div>
 <div id="view"></div>
 <div id="toast">🎉</div>
-<script src="config.js?v=202612292027"></script><script src="shared.js?v=202612312108"></script>
+<script src="config.js?v=202701021024"></script><script src="shared.js?v=202701021024"></script>
 <script>
 const view = document.getElementById("view");
 document.getElementById("today").textContent = "📅 Heute, " + dayOf().slice(8) + "." + dayOf().slice(5, 7) + ". – alles gilt für den heutigen Tag, außer „Gesamter Urlaub“";
@@ -38,7 +38,7 @@ t1.onclick = () => tab(1); t2.onclick = () => tab(2); t3.onclick = () => tab(3);
 const toast = t => { const e = document.getElementById("toast"); e.textContent = t; e.style.opacity = 1; setTimeout(() => e.style.opacity = 0, 1200); };
 const limitOk = () => {
   const k = "cnt_" + dayOf(), n = +(localStorage.getItem(k) || 0);
-  if (n >= 30) { alert("Für heute reicht's – bis morgen! 😄"); return false; }
+  if (n >= 200) { alert("Für heute reicht's – bis morgen! 😄"); return false; }
   localStorage.setItem(k, n + 1); return true;
 };
 async function send(row) {
